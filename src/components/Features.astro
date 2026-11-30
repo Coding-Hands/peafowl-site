@@ -1,0 +1,420 @@
+---
+import Ocellus from "./Ocellus.astro";
+---
+
+<section class="section features" id="features">
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="eyebrow"><Ocellus /> Features</p>
+      <h2 class="h2">Everything you send APIs with, <em>none of the baggage</em>.</h2>
+    </div>
+
+    <div class="grid">
+      <!-- Protocols -->
+      <article class="card feat reveal wide" style="--d: 0ms" data-inview>
+        <div class="viz ws" aria-hidden="true">
+          <div class="msg up"><span>↑</span> {'{"type":"subscribe","channel":"orders"}'}</div>
+          <div class="msg down"><span>↓</span> {'{"event":"order.created","id":981}'}</div>
+          <div class="msg down"><span>↓</span> {'{"event":"order.paid","id":981}'}</div>
+          <div class="msg up"><span>↑</span> {'{"type":"ping"}'}</div>
+        </div>
+        <h3>Every way you talk to APIs</h3>
+        <p>
+          Any HTTP method, with JSON, XML, form, multipart, binary and GraphQL bodies. Also WebSocket connections and live
+          server-sent events.
+        </p>
+        <ul class="tags"><li>HTTP</li><li>GraphQL</li><li>WebSocket</li><li>SSE</li></ul>
+      </article>
+
+      <!-- Auth -->
+      <article class="card feat reveal" style="--d: 80ms" data-inview>
+        <div class="viz auth" aria-hidden="true">
+          <svg viewBox="0 0 64 64" class="ring">
+            <circle cx="32" cy="32" r="27" class="track"></circle>
+            <circle cx="32" cy="32" r="27" class="bar"></circle>
+          </svg>
+          <div class="tok">
+            <b>access_token</b>
+            <span class="mono">refreshing…</span>
+          </div>
+        </div>
+        <h3>OAuth 2.0 that just works</h3>
+        <p>
+          Authorization code with PKCE in your own browser, or client credentials. Tokens refresh themselves and stay in your
+          credential store.
+        </p>
+      </article>
+
+      <!-- Scripts -->
+      <article class="card feat reveal" style="--d: 160ms" data-inview>
+        <div class="viz tests mono" aria-hidden="true">
+          <div><span class="tok-kw">test</span>(<span class="tok-str">"status is 201"</span>, …)<i>✓</i></div>
+          <div><span class="tok-kw">test</span>(<span class="tok-str">"has an id"</span>, …)<i>✓</i></div>
+          <div><span class="tok-kw">test</span>(<span class="tok-str">"price kept"</span>, …)<i>✓</i></div>
+        </div>
+        <h3>Scripts and tests, sandboxed</h3>
+        <p>
+          JavaScript pre-request and post-response scripts with chai-style <code>expect()</code>. They run in QuickJS with no
+          file, process or network access.
+        </p>
+      </article>
+
+      <!-- Runner -->
+      <article class="card feat reveal" style="--d: 0ms" data-inview>
+        <div class="viz runner" aria-hidden="true">
+          {
+            ["List products", "Create product", "Get product", "Delete product"].map((n, i) => (
+              <div class="run" style={`--i:${i}`}>
+                <span class="tick">✓</span>
+                {n}
+                <span class="ms mono">{[112, 201, 87, 96][i]} ms</span>
+              </div>
+            ))
+          }
+        </div>
+        <h3>A collection runner built for CI</h3>
+        <p>Run a whole collection, once per row of a CSV or JSON data file, then export JUnit XML or JSON reports.</p>
+      </article>
+
+      <!-- Spec sync -->
+      <article class="card feat reveal" style="--d: 80ms" data-inview>
+        <div class="viz spec mono" aria-hidden="true">
+          <div class="add">+ POST /orders/{"{id}"}/refund</div>
+          <div class="chg">~ GET /products <i>new: ?sort</i></div>
+          <div class="del">− DELETE /legacy/cart</div>
+        </div>
+        <h3>OpenAPI, both ways</h3>
+        <p>
+          Import a spec, export OpenAPI 3.1, and sync with a new spec version. You review every change, and your own edits
+          are kept.
+        </p>
+      </article>
+
+      <!-- Git -->
+      <article class="card feat reveal" style="--d: 160ms" data-inview>
+        <div class="viz git" aria-hidden="true">
+          <svg viewBox="0 0 220 70">
+            <path class="line main" d="M10 50 H210"></path>
+            <path class="line feat-b" d="M60 50 C 80 50, 80 20, 100 20 H150 C 170 20, 170 50, 190 50"></path>
+            <circle cx="10" cy="50" r="6" class="c1"></circle>
+            <circle cx="60" cy="50" r="6" class="c1"></circle>
+            <circle cx="120" cy="20" r="6" class="c2"></circle>
+            <circle cx="150" cy="20" r="6" class="c2"></circle>
+            <circle cx="190" cy="50" r="7" class="c3"></circle>
+          </svg>
+        </div>
+        <h3>Git, without the terminal</h3>
+        <p>
+          Stage, commit, amend, branch, merge, stash and resolve conflicts. It uses your installed Git, its config and its
+          credentials.
+        </p>
+      </article>
+    </div>
+
+    <p class="also reveal">
+      Also included: a command palette, keyboard shortcuts for everything, light and dark themes, code generation, and signed
+      updates that always ask before installing.
+    </p>
+  </div>
+</section>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.1rem;
+  }
+  .feat {
+    position: relative;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    transition:
+      transform 0.4s var(--ease-spring),
+      box-shadow 0.3s;
+    overflow: hidden;
+  }
+  .feat:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+  }
+  .feat::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3px;
+    background: linear-gradient(90deg, var(--teal), var(--blue), var(--purple), var(--gold));
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .feat:hover::before {
+    opacity: 1;
+  }
+  .wide {
+    grid-column: span 1;
+  }
+  .feat h3 {
+    font-size: 1.35rem;
+    letter-spacing: -0.02em;
+  }
+  .feat p {
+    color: var(--ink-2);
+    font-size: 0.98rem;
+  }
+  .feat code {
+    font-size: 0.85em;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    list-style: none;
+    margin: 0.3rem 0 0;
+    padding: 0;
+  }
+  .tags li {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.2rem 0.5rem;
+    border-radius: 6px;
+    background: var(--bg-2);
+    color: var(--ink-2);
+  }
+
+  /* Pause looping animations off-screen. */
+  .feat:not(.in-view) * {
+    animation-play-state: paused !important;
+  }
+
+  .viz {
+    height: 130px;
+    margin-bottom: 0.6rem;
+    border-radius: 12px;
+    background: var(--app-bg);
+    border: 1px solid var(--app-line);
+    color: var(--app-fg);
+    padding: 0.8rem;
+    overflow: hidden;
+    position: relative;
+    font-size: 0.74rem;
+  }
+
+  /* WebSocket log */
+  .ws {
+    display: grid;
+    gap: 0.35rem;
+    align-content: start;
+    font-family: var(--font-mono);
+  }
+  .msg {
+    padding: 0.25rem 0.5rem;
+    border-radius: 6px;
+    background: var(--app-surface);
+    border: 1px solid var(--app-line);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    animation: msg 6s var(--ease-out) infinite both;
+  }
+  .msg:nth-child(2) { animation-delay: 0.5s; }
+  .msg:nth-child(3) { animation-delay: 1s; }
+  .msg:nth-child(4) { animation-delay: 1.5s; }
+  .msg span {
+    font-weight: 800;
+    margin-right: 0.3rem;
+  }
+  .msg.up span { color: var(--m-post); }
+  .msg.down span { color: var(--m-get); }
+  @keyframes msg {
+    0% { opacity: 0; transform: translateY(8px); }
+    8%, 80% { opacity: 1; transform: none; }
+    92%, 100% { opacity: 0; }
+  }
+
+  /* OAuth ring */
+  .auth {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+  }
+  .ring {
+    width: 76px;
+    height: 76px;
+    transform: rotate(-90deg);
+  }
+  .ring circle {
+    fill: none;
+    stroke-width: 6;
+  }
+  .ring .track {
+    stroke: var(--app-line);
+  }
+  .ring .bar {
+    stroke: var(--teal);
+    stroke-linecap: round;
+    stroke-dasharray: 170;
+    animation: countdown 5s linear infinite;
+  }
+  @keyframes countdown {
+    0% { stroke-dashoffset: 0; stroke: var(--teal); }
+    85% { stroke: var(--gold); }
+    95% { stroke-dashoffset: 170; stroke: var(--gold-deep); }
+    100% { stroke-dashoffset: 0; stroke: var(--teal); }
+  }
+  .tok {
+    display: grid;
+    font-size: 0.8rem;
+  }
+  .tok span {
+    color: var(--app-muted);
+    animation: blink 5s steps(1) infinite;
+  }
+  @keyframes blink {
+    0%, 92% { opacity: 0.25; }
+    93%, 100% { opacity: 1; }
+  }
+
+  /* Tests */
+  .tests {
+    display: grid;
+    gap: 0.5rem;
+    align-content: center;
+    font-size: 0.74rem;
+  }
+  .tests div {
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+  }
+  .tests i {
+    margin-left: auto;
+    font-style: normal;
+    font-weight: 800;
+    color: var(--app-ok);
+    animation: pass 4s var(--ease-spring) infinite both;
+  }
+  .tests div:nth-child(2) i { animation-delay: 0.35s; }
+  .tests div:nth-child(3) i { animation-delay: 0.7s; }
+  @keyframes pass {
+    0%, 10% { opacity: 0; transform: scale(0); }
+    20%, 85% { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; }
+  }
+
+  /* Runner */
+  .runner {
+    display: grid;
+    gap: 0.3rem;
+    align-content: center;
+  }
+  .run {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.2rem 0.45rem;
+    border-radius: 6px;
+    animation: runrow 5s infinite both;
+    animation-delay: calc(var(--i) * 0.45s);
+  }
+  .run .tick {
+    color: var(--app-ok);
+    font-weight: 800;
+  }
+  .run .ms {
+    margin-left: auto;
+    color: var(--app-muted);
+  }
+  @keyframes runrow {
+    0% { opacity: 0.2; background: transparent; }
+    6% { opacity: 1; background: var(--app-ok-bg); }
+    20%, 85% { opacity: 1; background: transparent; }
+    100% { opacity: 0.2; }
+  }
+
+  /* Spec sync */
+  .spec {
+    display: grid;
+    gap: 0.4rem;
+    align-content: center;
+  }
+  .spec div {
+    padding: 0.3rem 0.55rem;
+    border-radius: 6px;
+    animation: specin 6s var(--ease-out) infinite both;
+  }
+  .spec div:nth-child(2) { animation-delay: 0.4s; }
+  .spec div:nth-child(3) { animation-delay: 0.8s; }
+  .spec i {
+    font-style: normal;
+    opacity: 0.7;
+  }
+  .spec .add { background: var(--app-ok-bg); color: var(--app-ok); }
+  .spec .chg { background: var(--app-warn-bg); color: var(--app-warn); }
+  .spec .del { background: var(--app-danger-bg); color: var(--app-danger); }
+  @keyframes specin {
+    0% { opacity: 0; transform: translateX(-10px); }
+    10%, 85% { opacity: 1; transform: none; }
+    100% { opacity: 0; }
+  }
+
+  /* Git graph */
+  .git {
+    display: grid;
+    place-items: center;
+  }
+  .git svg {
+    width: 100%;
+    max-width: 260px;
+  }
+  .git .line {
+    fill: none;
+    stroke-width: 3.5;
+    stroke-linecap: round;
+  }
+  .git .main { stroke: var(--blue); }
+  .git .feat-b {
+    stroke: var(--teal);
+    stroke-dasharray: 200;
+    animation: draw 5s var(--ease-out) infinite;
+  }
+  @keyframes draw {
+    0% { stroke-dashoffset: 200; }
+    50%, 100% { stroke-dashoffset: 0; }
+  }
+  .git circle {
+    stroke: var(--app-bg);
+    stroke-width: 3;
+  }
+  .git .c1 { fill: var(--blue); }
+  .git .c2 { fill: var(--teal); animation: dot 5s infinite both; }
+  .git .c3 { fill: var(--gold); animation: dot 5s infinite both 0.4s; }
+  @keyframes dot {
+    0%, 30% { transform: scale(0); opacity: 0; }
+    45%, 100% { transform: scale(1); opacity: 1; }
+  }
+  .git .c2,
+  .git .c3 {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .also {
+    margin-top: 2.2rem;
+    text-align: center;
+    color: var(--muted);
+  }
+
+  @media (max-width: 1000px) {
+    .grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (max-width: 640px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

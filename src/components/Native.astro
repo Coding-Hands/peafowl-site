@@ -1,0 +1,120 @@
+---
+import { site } from "../site.config";
+
+const stats = [
+  { value: site.installerSizeMb, prefix: "~", suffix: " MB", label: "installer, using the system webview instead of a bundled browser" },
+  { value: 0, label: "accounts, sign-ins or cloud sync needed" },
+  { value: 0, label: "telemetry. Crash reports stay on your computer" },
+  { text: "MIT", label: "licensed, free for teams of any size" },
+];
+---
+
+<section class="native" aria-labelledby="native-h">
+  <div class="container">
+    <h2 id="native-h" class="sr-only">Small and native</h2>
+    <ul class="stats" data-inview>
+      {
+        stats.map((s, i) => (
+          <li class="reveal" style={`--d:${i * 90}ms`}>
+            <span class="num">
+              {"text" in s ? (
+                s.text
+              ) : (
+                <>
+                  {s.prefix}
+                  <span data-count={s.value}>{s.value}</span>
+                  {s.suffix}
+                </>
+              )}
+            </span>
+            <span class="lbl">{s.label}</span>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="rust reveal">
+      Built with <b>Tauri and Rust</b>. Requests are sent from Rust, not a browser, so CORS rules never get in your way.
+      They use your system's trusted certificates and proxy.
+    </p>
+  </div>
+</section>
+
+<script>
+  const els = document.querySelectorAll<HTMLElement>("[data-count]");
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      io.unobserve(e.target);
+      const el = e.target as HTMLElement;
+      const target = Number(el.dataset.count);
+      if (!target || matchMedia("(prefers-reduced-motion: reduce)").matches) continue;
+      const start = performance.now();
+      const tick = (now: number) => {
+        const t = Math.min((now - start) / 1100, 1);
+        el.textContent = String(Math.round(target * (1 - Math.pow(1 - t, 3))));
+        if (t < 1) requestAnimationFrame(tick);
+      };
+      el.textContent = "0";
+      requestAnimationFrame(tick);
+    }
+  });
+  els.forEach((el) => io.observe(el));
+</script>
+
+<style>
+  .native {
+    padding-block: clamp(3rem, 7vw, 5rem);
+    border-block: 1px solid var(--line);
+    background:
+      radial-gradient(ellipse 50% 100% at 50% 0%, var(--glow-3), transparent 70%),
+      var(--bg);
+  }
+  .stats {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2rem;
+  }
+  .stats li {
+    display: grid;
+    gap: 0.4rem;
+    align-content: start;
+  }
+  .num {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(2.8rem, 6vw, 4.4rem);
+    line-height: 1;
+    letter-spacing: -0.04em;
+    background: linear-gradient(160deg, var(--ink) 30%, var(--blue-deep));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-variant-numeric: tabular-nums;
+  }
+  :global([data-theme="dark"]) .num {
+    background-image: linear-gradient(160deg, var(--ink) 30%, var(--sky));
+  }
+  .lbl {
+    color: var(--ink-2);
+    font-size: 0.97rem;
+    max-width: 16rem;
+  }
+  .rust {
+    margin-top: 2.6rem;
+    padding-top: 1.6rem;
+    border-top: 1px dashed var(--line-strong);
+    color: var(--muted);
+    text-align: center;
+  }
+  .rust b {
+    color: var(--ink);
+  }
+  @media (max-width: 800px) {
+    .stats {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>

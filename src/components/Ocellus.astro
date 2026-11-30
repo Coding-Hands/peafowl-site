@@ -1,0 +1,22 @@
+---
+/** The "eye" of a peacock feather, used as a bullet and small ornament. */
+interface Props {
+  size?: number;
+  class?: string;
+}
+const { size = 14, class: cls } = Astro.props;
+---
+
+<svg class:list={["ocellus", cls]} width={size} height={size * 1.25} viewBox="0 0 20 25" aria-hidden="true">
+  <ellipse cx="10" cy="13" rx="9.5" ry="11.5" fill="#14b89a"></ellipse>
+  <ellipse cx="10" cy="14" rx="7" ry="8.6" fill="#ffc93d"></ellipse>
+  <ellipse cx="10" cy="15" rx="5" ry="6.2" fill="#2997f2"></ellipse>
+  <ellipse cx="10" cy="16" rx="3" ry="3.8" fill="#101533"></ellipse>
+</svg>
+
+<style>
+  .ocellus {
+    flex: none;
+    display: inline-block;
+  }
+</style>

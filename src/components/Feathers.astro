@@ -1,0 +1,151 @@
+---
+/**
+ * The hero's tail-feather fan. Feathers start folded together and spread
+ * open on load, like a peacock's display, then sway gently. Purely
+ * decorative.
+ */
+const count = 15;
+const spread = 80; // degrees either side of vertical
+const feathers = Array.from({ length: count }, (_, i) => {
+  const t = i / (count - 1);
+  const angle = -spread + t * spread * 2;
+  const centre = Math.abs(angle) / spread; // 0 in the middle, 1 at the edges
+  return {
+    angle,
+    // Middle feathers are longest and open first.
+    scale: 1 - centre * 0.16,
+    delay: Math.round(centre * 520),
+    tone: i % 2 === 0 ? "a" : "b",
+  };
+});
+---
+
+<div class="fan-wrap" aria-hidden="true">
+  <svg class="fan" viewBox="0 0 1200 640" preserveAspectRatio="xMidYMax meet">
+    <defs>
+      <linearGradient id="vane-a" x1="0" y1="1" x2="0" y2="0">
+        <stop offset="0" stop-color="#14b89a" stop-opacity="0" />
+        <stop offset="0.45" stop-color="#33b679" stop-opacity="0.55" />
+        <stop offset="1" stop-color="#7cd957" stop-opacity="0.85" />
+      </linearGradient>
+      <linearGradient id="vane-b" x1="0" y1="1" x2="0" y2="0">
+        <stop offset="0" stop-color="#2275c7" stop-opacity="0" />
+        <stop offset="0.45" stop-color="#14b89a" stop-opacity="0.5" />
+        <stop offset="1" stop-color="#3fd0a8" stop-opacity="0.85" />
+      </linearGradient>
+      <linearGradient id="shaft" x1="0" y1="1" x2="0" y2="0">
+        <stop offset="0" stop-color="#2997f2" stop-opacity="0" />
+        <stop offset="1" stop-color="#e6b749" stop-opacity="0.9" />
+      </linearGradient>
+      <radialGradient id="eye-gold" cx="0.5" cy="0.55" r="0.5">
+        <stop offset="0.7" stop-color="#ffc93d" />
+        <stop offset="1" stop-color="#e69538" />
+      </radialGradient>
+      <radialGradient id="eye-blue" cx="0.45" cy="0.4" r="0.6">
+        <stop offset="0" stop-color="#5ac8fa" />
+        <stop offset="1" stop-color="#1e65d8" />
+      </radialGradient>
+    </defs>
+
+    <g class="fan-sway">
+      {
+        feathers.map((f, i) => (
+          <g class="feather" style={`--a:${f.angle}deg; --s:${f.scale}; --d:${f.delay}ms; --i:${i}`}>
+            <path class="shaft" d="M600 640 L600 120" />
+            <path
+              class="vane"
+              fill={`url(#vane-${f.tone})`}
+              d="M600 470 C 548 400, 528 240, 562 150 C 576 112, 590 92, 600 70 C 610 92, 624 112, 638 150 C 672 240, 652 400, 600 470 Z"
+            />
+            <g class="eye">
+              <ellipse cx="600" cy="168" rx="44" ry="58" fill="url(#eye-gold)" />
+              <ellipse cx="600" cy="176" rx="34" ry="45" fill="#14b89a" />
+              <ellipse cx="600" cy="182" rx="25" ry="33" fill="url(#eye-blue)" />
+              <ellipse cx="600" cy="188" rx="13" ry="18" fill="#101533" />
+              <ellipse cx="594" cy="180" rx="4" ry="5.5" fill="#fff" opacity="0.55" />
+            </g>
+          </g>
+        ))
+      }
+    </g>
+  </svg>
+</div>
+
+<style>
+  .fan-wrap {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .fan {
+    width: min(1400px, 160vw);
+    flex: none;
+    height: auto;
+    overflow: visible;
+    translate: 0 calc(var(--hero-scroll, 0) * 60px);
+    opacity: var(--fan-opacity, 0.58);
+    mask-image: linear-gradient(to top, transparent 0%, #000 30%);
+  }
+  :global([data-theme="dark"]) .fan {
+    --fan-opacity: 0.62;
+  }
+
+  .fan-sway {
+    transform-box: view-box;
+    transform-origin: 600px 640px;
+    animation: sway 9s ease-in-out 1.8s infinite alternate;
+  }
+
+  .feather {
+    transform-box: view-box;
+    transform-origin: 600px 640px;
+    transform: rotate(var(--a)) scale(var(--s));
+    animation: unfold 1.5s var(--ease-out) var(--d) both;
+  }
+  .shaft {
+    stroke: url(#shaft);
+    stroke-width: 3;
+    fill: none;
+  }
+  .eye {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: eye-in 0.9s var(--ease-spring) calc(var(--d) + 650ms) both;
+  }
+
+  @keyframes unfold {
+    from {
+      transform: rotate(0deg) scale(0.55);
+      opacity: 0;
+    }
+    35% {
+      opacity: 1;
+    }
+  }
+  @keyframes eye-in {
+    from {
+      transform: scale(0.3);
+      opacity: 0;
+    }
+  }
+  @keyframes sway {
+    from {
+      transform: rotate(-1.4deg);
+    }
+    to {
+      transform: rotate(1.4deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .feather,
+    .eye,
+    .fan-sway {
+      animation: none;
+    }
+  }
+</style>

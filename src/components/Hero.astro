@@ -1,0 +1,213 @@
+---
+import Feathers from "./Feathers.astro";
+import RequestDemo from "./RequestDemo.astro";
+import Icon from "./Icon.astro";
+import { site } from "../site.config";
+import { getRelease } from "../lib/release";
+
+const release = await getRelease();
+---
+
+<section class="hero" data-hero>
+  <Feathers />
+  <div class="glow" aria-hidden="true"></div>
+
+  <div class="container hero-copy">
+    <p class="pill load" style="--d: 100ms">
+      <span class="dot"></span>
+      {
+        site.launched ? (
+          <span>
+            Open source · v{release.version} out now
+          </span>
+        ) : (
+          <span>Launching soon · open source, MIT</span>
+        )
+      }
+    </p>
+
+    <h1 class="load" style="--d: 220ms">
+      Your API collections,<br /><span class="in-git">in Git<span class="dot-gold">.</span></span>
+    </h1>
+
+    <p class="sub load" style="--d: 360ms">
+      Peafowl is an open-source, local-first API client. Requests are plain JSON files you review in pull
+      requests. No account, no cloud sync, no subscription.
+    </p>
+
+    <div class="cta load" style="--d: 480ms">
+      {
+        site.launched ? (
+          <a class="btn btn-cta" href="#download" data-hero-download>
+            <Icon name="download" />
+            <span data-os-label>Download Peafowl</span>
+          </a>
+        ) : (
+          <a class="btn btn-cta" href="#demo">
+            <Icon name="play" />
+            Send a request below
+          </a>
+        )
+      }
+      <a class="btn btn-ghost" href="#files">
+        See how it works
+        <Icon name="arrow-down" />
+      </a>
+    </div>
+
+    <ul class="facts load" style="--d: 600ms">
+      <li>Free & MIT licensed</li>
+      <li>Windows · macOS · Linux</li>
+      <li>~{site.installerSizeMb} MB installer</li>
+    </ul>
+  </div>
+
+  <div class="container demo-wrap load" id="demo" style="--d: 750ms">
+    <RequestDemo />
+  </div>
+</section>
+
+<script>
+  const hero = document.querySelector<HTMLElement>("[data-hero]")!;
+  let ticking = false;
+  addEventListener(
+    "scroll",
+    () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        hero.style.setProperty("--hero-scroll", String(Math.min(scrollY / innerHeight, 1.5)));
+        ticking = false;
+      });
+    },
+    { passive: true },
+  );
+
+  const label = document.querySelector("[data-os-label]");
+  if (label) {
+    const ua = navigator.userAgent;
+    const os = /Windows/.test(ua) ? "Windows" : /Mac/.test(ua) ? "macOS" : /Linux|X11/.test(ua) && !/Android/.test(ua) ? "Linux" : null;
+    if (os) label.textContent = `Download for ${os}`;
+  }
+</script>
+
+<style>
+  .hero {
+    position: relative;
+    padding-top: clamp(3rem, 8vw, 6rem);
+    padding-bottom: clamp(3rem, 7vw, 6rem);
+    isolation: isolate;
+    overflow: clip;
+  }
+  .hero > :global(.fan-wrap) {
+    z-index: -2;
+    bottom: auto;
+    height: clamp(560px, 62vw, 820px);
+  }
+  .glow {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 50% 38% at 50% 30%, var(--bg) 30%, transparent 100%),
+      radial-gradient(ellipse 40% 50% at 10% 10%, var(--glow-1), transparent 70%),
+      radial-gradient(ellipse 40% 50% at 90% 20%, var(--glow-2), transparent 70%),
+      radial-gradient(ellipse 60% 40% at 50% 100%, var(--glow-3), transparent 70%);
+  }
+
+  .hero-copy {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  h1 {
+    margin-top: 1.6rem;
+    font-size: clamp(3rem, 9vw, 7.2rem);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.045em;
+    font-variation-settings: "wdth" 90;
+  }
+  .in-git {
+    position: relative;
+    background: linear-gradient(95deg, #0fa58a 0%, var(--blue) 40%, var(--blue-deep) 70%, var(--purple) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    padding-right: 0.04em;
+  }
+  :global([data-theme="dark"]) .in-git {
+    background-image: linear-gradient(95deg, #3fe0bd 0%, var(--sky) 40%, #6ea8ff 70%, #b79bff 100%);
+  }
+  .dot-gold {
+    color: var(--gold);
+    -webkit-text-fill-color: var(--gold);
+  }
+
+  .sub {
+    margin-top: 1.6rem;
+    max-width: 38rem;
+    font-size: clamp(1.1rem, 1.8vw, 1.3rem);
+    color: var(--ink-2);
+  }
+
+  .cta {
+    margin-top: 2.2rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.8rem;
+  }
+  .cta .btn {
+    min-height: 3.4rem;
+    padding-inline: 1.6rem;
+    font-size: 1.05rem;
+  }
+  .btn-ghost {
+    backdrop-filter: blur(8px);
+    background: color-mix(in oklab, var(--surface) 60%, transparent);
+  }
+
+  .facts {
+    margin: 1.5rem 0 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.4rem 1.4rem;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .facts li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .facts li + li::before {
+    content: "";
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--line-strong);
+    margin-right: 0.9rem;
+  }
+
+  .demo-wrap {
+    margin-top: clamp(4.5rem, 10vw, 8rem);
+  }
+
+  /* Staggered entrance */
+  .load {
+    animation: rise 1s var(--ease-out) var(--d, 0ms) both;
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(22px);
+      filter: blur(6px);
+    }
+  }
+</style>

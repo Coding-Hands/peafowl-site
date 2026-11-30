@@ -1,0 +1,557 @@
+---
+import Ocellus from "./Ocellus.astro";
+import Icon from "./Icon.astro";
+
+/* A small but faithful workspace (see Peafowl docs/workspace-format.md). */
+const files: Record<string, unknown> = {
+  "api-client.json": {
+    formatVersion: 1,
+    id: "01a222c8-49a8-73db-9dab-328139022830",
+    name: "Store API",
+  },
+  "collections/Store API/_collection.json": {
+    formatVersion: 1,
+    id: "01a222c8-4b12-7c40-a1e2-5c0f3e7d9b21",
+    name: "Store API",
+    headers: [{ key: "Accept", value: "application/json" }],
+    authentication: { type: "bearer", token: "{{apiToken}}" },
+  },
+  "collections/Store API/Products/_folder.json": {
+    formatVersion: 1,
+    id: "01a222c8-4c3d-7a11-8f0e-2b6d4a9c1e55",
+    name: "Products",
+    order: 1000,
+  },
+  "collections/Store API/Products/List products.request.json": {
+    formatVersion: 1,
+    id: "01a222c8-4a77-7d02-b3c4-91e8f2a6c013",
+    name: "List products",
+    order: 1000,
+    method: "GET",
+    url: "{{baseUrl}}/products?limit=20",
+  },
+  "collections/Store API/Products/Create product.request.json": {
+    formatVersion: 1,
+    id: "01a222c8-4a81-7499-926d-e77e0c51e0a3",
+    name: "Create product",
+    order: 2000,
+    description: "Adds a product to the catalogue.",
+    method: "POST",
+    url: "{{baseUrl}}/products",
+    body: { type: "json", content: { name: "Wireless Headphones", price: 4999, stock: 25 } },
+  },
+  "collections/Store API/Products/Delete product.request.json": {
+    formatVersion: 1,
+    id: "01a222c8-4a9e-7f35-a6d1-3c8b0e4f7a92",
+    name: "Delete product",
+    order: 5000,
+    method: "DELETE",
+    url: "{{baseUrl}}/products/{{productId}}",
+  },
+  "environments/Development.json": {
+    formatVersion: 1,
+    id: "01a222c8-4d0a-74bb-86fe-d21bb638562f",
+    name: "Development",
+    variables: [
+      { name: "baseUrl", value: "http://localhost:8080" },
+      { name: "apiToken", secret: true },
+    ],
+  },
+  "environments/Development.local.json": {
+    variables: [{ name: "baseUrl", value: "http://localhost:8790" }],
+  },
+};
+
+const C = "collections/Store API/";
+const P = C + "Products/";
+const appTree = [
+  { depth: 0, icon: "layers", label: "Store API", path: C + "_collection.json" },
+  { depth: 1, icon: "folder", label: "Products", path: P + "_folder.json" },
+  { depth: 2, method: "get", label: "List products", path: P + "List products.request.json" },
+  { depth: 2, method: "post", label: "Create product", path: P + "Create product.request.json" },
+  { depth: 2, method: "del", label: "Delete product", path: P + "Delete product.request.json" },
+  { depth: 0, icon: "globe", label: "Development", path: "environments/Development.json", env: true },
+] as const;
+
+const diskTree = [
+  { depth: 0, dir: true, label: "my-api/" },
+  { depth: 1, label: "api-client.json", path: "api-client.json" },
+  { depth: 1, dir: true, label: "collections/" },
+  { depth: 2, dir: true, label: "Store API/" },
+  { depth: 3, label: "_collection.json", path: C + "_collection.json" },
+  { depth: 3, dir: true, label: "Products/" },
+  { depth: 4, label: "_folder.json", path: P + "_folder.json" },
+  { depth: 4, label: "List products.request.json", path: P + "List products.request.json" },
+  { depth: 4, label: "Create product.request.json", path: P + "Create product.request.json" },
+  { depth: 4, label: "Delete product.request.json", path: P + "Delete product.request.json" },
+  { depth: 1, dir: true, label: "environments/" },
+  { depth: 2, label: "Development.json", path: "environments/Development.json" },
+  { depth: 2, label: "Development.local.json", path: "environments/Development.local.json", ignored: true },
+] as const;
+
+const initial = P + "Create product.request.json";
+---
+
+<section class="section files" id="files">
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="eyebrow"><Ocellus /> How it works</p>
+      <h2 class="h2">It's <em>just files</em>.</h2>
+      <p class="lede">
+        Every request is one readable JSON file, with stable IDs and keys in a fixed order. A change in the app
+        becomes a one-line diff in your pull request, and two people editing different requests never conflict.
+      </p>
+    </div>
+
+    <div class="board reveal" style="--d: 120ms" data-files>
+      <script is:inline type="application/json" data-files-json set:html={JSON.stringify(files)} />
+
+      <div class="panel app-panel">
+        <div class="panel-h"><Icon name="monitor" size={15} /> In Peafowl</div>
+        <ul class="tree" role="list">
+          {
+            appTree.map((n) => (
+              <li>
+                <button
+                  type="button"
+                  class:list={["node", { env: "env" in n }]}
+                  style={`--depth:${n.depth}`}
+                  data-path={n.path}
+                  aria-pressed={n.path === initial ? "true" : "false"}
+                >
+                  {"method" in n ? (
+                    <span class={`method ${n.method}`}>{n.method === "del" ? "DEL" : n.method.toUpperCase()}</span>
+                  ) : (
+                    <Icon name={n.icon} size={14} />
+                  )}
+                  {n.label}
+                </button>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="panel disk-panel">
+        <div class="panel-h"><Icon name="folder" size={15} /> On disk</div>
+        <ul class="tree mono" role="list">
+          {
+            diskTree.map((n) => (
+              <li>
+                {"path" in n ? (
+                  <button
+                    type="button"
+                    class:list={["node", "file", { ignored: "ignored" in n }]}
+                    style={`--depth:${n.depth}`}
+                    data-path={n.path}
+                    aria-pressed={n.path === initial ? "true" : "false"}
+                  >
+                    <Icon name="file" size={13} />
+                    {n.label}
+                    {"ignored" in n && <span class="badge">gitignored</span>}
+                  </button>
+                ) : (
+                  <span class="node dir" style={`--depth:${n.depth}`}>
+                    {n.label}
+                  </span>
+                )}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="panel viewer">
+        <div class="viewer-h">
+          <span class="viewer-path mono" data-viewer-path></span>
+          <span class="diffstat mono" data-diffstat hidden></span>
+        </div>
+        <div class="stepper" data-stepper>
+          <span class="stepper-label"><Icon name="wand" size={15} /> Try it: change the price</span>
+          <div class="stepper-ctl">
+            <button type="button" class="step" data-step="-500" aria-label="Lower price by 500">−</button>
+            <label class="sr-only" for="price-input">Price</label>
+            <input id="price-input" class="mono" type="number" inputmode="numeric" value="4999" step="500" data-price />
+            <button type="button" class="step" data-step="500" aria-label="Raise price by 500">+</button>
+            <button type="button" class="reset" data-reset hidden>Reset</button>
+          </div>
+        </div>
+        <pre class="code mono" data-code aria-live="polite"></pre>
+      </div>
+    </div>
+
+    <ul class="points">
+      <li class="reveal" style="--d: 0ms">
+        <b>One file per request.</b> Small, readable files that merge cleanly and review well in pull requests.
+      </li>
+      <li class="reveal" style="--d: 90ms">
+        <b>Lossless saves.</b> Unknown keys are kept, big numbers are never rounded, and line endings stay LF.
+      </li>
+      <li class="reveal" style="--d: 180ms">
+        <b>Git built in.</b> Stage, commit, branch, pull and push from the app, using the Git you already
+        have.
+      </li>
+    </ul>
+  </div>
+</section>
+
+<script>
+  import { highlightJson, escapeHtml } from "../lib/highlight";
+
+  const root = document.querySelector<HTMLElement>("[data-files]")!;
+  const files: Record<string, unknown> = JSON.parse(root.querySelector("[data-files-json]")!.textContent!);
+  const nodes = [...root.querySelectorAll<HTMLButtonElement>("[data-path]")];
+  const pathEl = root.querySelector<HTMLElement>("[data-viewer-path]")!;
+  const code = root.querySelector<HTMLElement>("[data-code]")!;
+  const stepper = root.querySelector<HTMLElement>("[data-stepper]")!;
+  const price = root.querySelector<HTMLInputElement>("[data-price]")!;
+  const reset = root.querySelector<HTMLButtonElement>("[data-reset]")!;
+  const diffstat = root.querySelector<HTMLElement>("[data-diffstat]")!;
+
+  const EDITABLE = "collections/Store API/Products/Create product.request.json";
+  const ORIGINAL_PRICE = 4999;
+  let selected = EDITABLE;
+
+  const text = (obj: unknown) => JSON.stringify(obj, null, 2);
+
+  function render() {
+    pathEl.textContent = selected;
+    stepper.hidden = selected !== EDITABLE;
+    const base = files[selected];
+    const before = text(base).split("\n");
+    let after = before;
+    const p = Number(price.value);
+    const changed = selected === EDITABLE && Number.isFinite(p) && p !== ORIGINAL_PRICE;
+    if (changed) {
+      const next = structuredClone(base) as any;
+      next.body.content.price = p;
+      after = text(next).split("\n");
+    }
+    reset.hidden = !changed;
+    diffstat.hidden = !changed;
+    diffstat.innerHTML = `<span class="add">+1</span> <span class="del">−1</span>`;
+    let html = "";
+    let n = 0;
+    for (let i = 0; i < before.length; i++) {
+      n++;
+      if (before[i] !== after[i]) {
+        html += line("del", "−", before[i]);
+        html += line("add", "+", after[i]);
+      } else html += line("", String(n), before[i]);
+    }
+    code.innerHTML = html;
+  }
+
+  function line(kind: string, gutter: string, src: string) {
+    return `<span class="ln ${kind}"><span class="g">${escapeHtml(gutter)}</span><span class="c">${highlightJson(src)}</span></span>`;
+  }
+
+  function select(path: string) {
+    selected = path;
+    for (const n of nodes) n.setAttribute("aria-pressed", String(n.dataset.path === path));
+    code.classList.remove("swap");
+    void code.offsetWidth;
+    code.classList.add("swap");
+    render();
+  }
+
+  function link(path: string | undefined) {
+    for (const n of nodes) n.classList.toggle("linked", !!path && n.dataset.path === path);
+  }
+
+  for (const n of nodes) {
+    n.addEventListener("click", () => select(n.dataset.path!));
+    n.addEventListener("mouseenter", () => link(n.dataset.path));
+    n.addEventListener("mouseleave", () => link(undefined));
+    n.addEventListener("focus", () => link(n.dataset.path));
+    n.addEventListener("blur", () => link(undefined));
+  }
+
+  root.querySelectorAll<HTMLButtonElement>("[data-step]").forEach((b) =>
+    b.addEventListener("click", () => {
+      price.value = String(Math.max(0, (Number(price.value) || 0) + Number(b.dataset.step)));
+      render();
+    }),
+  );
+  price.addEventListener("input", render);
+  reset.addEventListener("click", () => {
+    price.value = String(ORIGINAL_PRICE);
+    render();
+  });
+
+  render();
+</script>
+
+<style>
+  .files {
+    background: linear-gradient(180deg, transparent, var(--bg-2) 30%, var(--bg-2) 70%, transparent);
+  }
+  .board {
+    display: grid;
+    grid-template-columns: 230px 300px 1fr;
+    gap: 1rem;
+    align-items: start;
+  }
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+  }
+  .panel-h {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .tree {
+    list-style: none;
+    margin: 0;
+    padding: 0.5rem 0;
+  }
+  .node {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    width: 100%;
+    min-height: 2rem;
+    padding: 0.2rem 0.8rem 0.2rem calc(0.9rem + var(--depth) * 0.95rem);
+    border: 0;
+    background: none;
+    text-align: left;
+    font-size: 0.88rem;
+    color: var(--ink);
+    white-space: nowrap;
+    position: relative;
+  }
+  .tree.mono .node {
+    font-size: 0.78rem;
+    padding-left: calc(0.9rem + var(--depth) * 0.85rem);
+  }
+  button.node {
+    cursor: pointer;
+    transition: background-color 0.15s;
+  }
+  button.node:hover,
+  .node:global(.linked) {
+    background: color-mix(in oklab, var(--gold) 22%, transparent);
+  }
+  .node[aria-pressed="true"] {
+    background: color-mix(in oklab, var(--blue) 13%, transparent);
+    box-shadow: inset 3px 0 0 var(--blue);
+  }
+  .node.dir {
+    color: var(--muted);
+  }
+  .node :global(svg) {
+    flex: none;
+    color: var(--muted);
+  }
+  .node.env {
+    margin-top: 0.6rem;
+    border-top: 1px dashed var(--line);
+    padding-top: 0.6rem;
+  }
+  .node .method {
+    width: 2.3em;
+    text-align: right;
+    flex: none;
+  }
+  .node.ignored {
+    color: var(--muted);
+  }
+  .badge {
+    margin-left: auto;
+    font-family: var(--font-body);
+    font-size: 0.66rem;
+    font-weight: 650;
+    padding: 0.1rem 0.4rem;
+    border-radius: 4px;
+    background: var(--bg-2);
+    color: var(--muted);
+  }
+
+  .viewer {
+    background: var(--app-surface);
+    color: var(--app-fg);
+    border-color: var(--app-line);
+    box-shadow: var(--shadow-md);
+    min-height: 100%;
+  }
+  .viewer-h {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.7rem 1rem;
+    border-bottom: 1px solid var(--app-line);
+    background: var(--app-bg);
+    font-size: 0.75rem;
+    color: var(--app-muted);
+  }
+  .viewer-path {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    direction: rtl;
+    text-align: left;
+  }
+  .diffstat {
+    margin-left: auto;
+    flex: none;
+    font-weight: 700;
+  }
+  .diffstat :global(.add) { color: var(--app-ok); }
+  .diffstat :global(.del) { color: var(--app-danger); }
+
+  .stepper {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    padding: 0.65rem 1rem;
+    border-bottom: 1px solid var(--app-line);
+    background: color-mix(in oklab, var(--gold) 12%, var(--app-surface));
+  }
+  .stepper-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .stepper-ctl {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .step,
+  .reset {
+    height: 2rem;
+    min-width: 2rem;
+    border-radius: 8px;
+    border: 1px solid var(--app-line);
+    background: var(--app-surface);
+    color: var(--app-fg);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .step:hover,
+  .reset:hover {
+    border-color: var(--app-accent);
+  }
+  .reset {
+    padding: 0 0.7rem;
+    font-weight: 600;
+    font-size: 0.8rem;
+  }
+  [data-price] {
+    width: 6.2rem;
+    height: 2rem;
+    border-radius: 8px;
+    border: 1px solid var(--app-line);
+    background: var(--app-surface);
+    color: var(--app-fg);
+    text-align: center;
+    font-size: 0.9rem;
+  }
+
+  .code {
+    margin: 0;
+    padding: 0.7rem 0;
+    font-size: 0.8rem;
+    line-height: 1.65;
+    overflow-x: auto;
+  }
+  .code:global(.swap) {
+    animation: swap 0.45s var(--ease-out);
+  }
+  @keyframes swap {
+    from {
+      opacity: 0;
+      transform: translateX(8px);
+    }
+  }
+  .code :global(.ln) {
+    display: flex;
+    padding-right: 1rem;
+  }
+  .code :global(.g) {
+    flex: none;
+    width: 3rem;
+    padding-right: 0.9rem;
+    text-align: right;
+    color: var(--app-muted);
+    opacity: 0.6;
+    user-select: none;
+  }
+  .code :global(.c) {
+    white-space: pre;
+  }
+  .code :global(.ln.add) {
+    background: color-mix(in oklab, var(--app-ok) 16%, transparent);
+    animation: in 0.5s var(--ease-out);
+  }
+  .code :global(.ln.del) {
+    background: color-mix(in oklab, var(--app-danger) 13%, transparent);
+  }
+  .code :global(.ln.del .c) {
+    opacity: 0.75;
+  }
+  .code :global(.ln.add .g),
+  .code :global(.ln.del .g) {
+    opacity: 1;
+    font-weight: 700;
+  }
+  .code :global(.ln.add .g) { color: var(--app-ok); }
+  .code :global(.ln.del .g) { color: var(--app-danger); }
+  @keyframes in {
+    from {
+      background: color-mix(in oklab, var(--app-ok) 45%, transparent);
+    }
+  }
+
+  .points {
+    list-style: none;
+    margin: 3rem 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem 2.5rem;
+  }
+  .points li {
+    padding-top: 1.1rem;
+    border-top: 2px solid var(--line);
+    color: var(--ink-2);
+  }
+  .points b {
+    display: block;
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    letter-spacing: -0.015em;
+    margin-bottom: 0.3rem;
+  }
+
+  @media (max-width: 1080px) {
+    .board {
+      grid-template-columns: 1fr 1fr;
+    }
+    .viewer {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 720px) {
+    .board,
+    .points {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

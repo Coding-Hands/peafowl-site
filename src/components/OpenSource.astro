@@ -1,0 +1,169 @@
+---
+import Mascot from "./Mascot.astro";
+import Ocellus from "./Ocellus.astro";
+import Icon from "./Icon.astro";
+import { site, repoUrl, fileUrl } from "../site.config";
+import { getRelease } from "../lib/release";
+
+const release = await getRelease();
+const promises = [
+  { icon: "heart", title: "No account", text: "Nothing to sign up for, ever." },
+  { icon: "eye-off", title: "No telemetry", text: "Peafowl doesn't phone home. Crash reports stay on your computer." },
+  { icon: "file", title: "Your files", text: "A documented format you can edit by hand or generate." },
+] as const;
+---
+
+<section class="section oss" id="open-source">
+  <div class="container grid">
+    <div class="copy">
+      <div class="section-head reveal">
+        <p class="eyebrow"><Ocellus /> Open source</p>
+        <h2 class="h2">Built in the open, <em>MIT licensed</em>.</h2>
+        <p class="lede">
+          {
+            site.launched
+              ? "Read the code, file an issue, send a pull request. Bug reports, ideas and fixes are all welcome."
+              : "The source goes public on launch day. After that you can read the code, file issues and send pull requests."
+          }
+        </p>
+      </div>
+
+      <ul class="promises reveal" style="--d: 100ms">
+        {
+          promises.map((p) => (
+            <li>
+              <Icon name={p.icon} size={20} />
+              <div>
+                <b>{p.title}</b>
+                <span>{p.text}</span>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+
+      {
+        site.launched && (
+          <div class="links reveal" style="--d: 160ms">
+            <a class="btn" href={repoUrl}>
+              <Icon name="github" />
+              Star on GitHub
+              {release.stars !== undefined && <span class="stars">{release.stars.toLocaleString("en")}</span>}
+            </a>
+            <a class="btn btn-ghost" href={fileUrl("CONTRIBUTING.md")}>
+              Contributing guide
+            </a>
+            <a class="btn btn-ghost" href={fileUrl("SECURITY.md")}>
+              <Icon name="shield" />
+              Security
+            </a>
+          </div>
+        )
+      }
+    </div>
+
+    <div class="art reveal" style="--d: 120ms">
+      <div class="code-bg mono" aria-hidden="true">
+        <span>pnpm install</span>
+        <span>pnpm tauri dev</span>
+        <span>git switch -c my-fix</span>
+        <span>git commit -m "Fix it"</span>
+        <span>git push</span>
+      </div>
+      <Mascot pose="wink" class="mascot" />
+    </div>
+  </div>
+</section>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: clamp(2rem, 6vw, 5rem);
+    align-items: center;
+  }
+  .promises {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1rem;
+  }
+  .promises li {
+    display: flex;
+    gap: 0.9rem;
+    align-items: flex-start;
+  }
+  .promises :global(svg) {
+    flex: none;
+    margin-top: 0.2rem;
+    color: var(--teal);
+  }
+  .promises b {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+  }
+  .promises span {
+    color: var(--ink-2);
+  }
+  .links {
+    margin-top: 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+  .stars {
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+    background: var(--bg-2);
+    font-size: 0.85em;
+  }
+
+  .art {
+    position: relative;
+    display: grid;
+    place-items: center;
+  }
+  .art .mascot {
+    position: relative;
+    width: min(100%, 440px);
+    height: auto;
+    animation: tilt 6s ease-in-out infinite;
+    transform-origin: 50% 90%;
+  }
+  @keyframes tilt {
+    50% {
+      transform: rotate(-3deg);
+    }
+  }
+  .code-bg {
+    position: absolute;
+    inset: 8% 0;
+    display: grid;
+    align-content: center;
+    gap: 0.6rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+    opacity: 0.55;
+    transform: rotate(-6deg);
+    mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, #000 30%, transparent 75%);
+  }
+  .code-bg span::before {
+    content: "$ ";
+    color: var(--teal);
+  }
+  .code-bg span:nth-child(even) {
+    padding-left: 30%;
+  }
+  @media (max-width: 860px) {
+    .grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .art {
+      order: -1;
+      max-width: 320px;
+      margin-inline: auto;
+    }
+  }
+</style>

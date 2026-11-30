@@ -1,0 +1,307 @@
+---
+import Ocellus from "./Ocellus.astro";
+
+const layers = [
+  { id: "workspace", name: "Workspace", where: "api-client.json", value: "https://api.example.com", on: true },
+  { id: "collection", name: "Collection", where: "Store API", value: "https://store.example.com", on: true },
+  { id: "environment", name: "Environment", where: "Development (your local override)", value: "http://localhost:8790", on: true },
+  { id: "folder", name: "Folder", where: "Products", value: "https://catalog.example.com", on: false },
+  { id: "request", name: "Request", where: "Create product", value: "http://localhost:4010", on: false },
+  { id: "data", name: "Runner data row", where: "products.csv, row 3", value: "https://staging.example.com", on: false },
+  { id: "runtime", name: "Runtime", where: 'vars.set("baseUrl", …) in a script', value: "https://canary.example.com", on: false },
+];
+---
+
+<section class="section prec" id="variables">
+  <div class="container">
+    <div class="night reveal">
+      <div class="night-copy">
+        <p class="eyebrow"><Ocellus /> Variables</p>
+        <h2 class="h2">Know exactly where <em>every value</em> comes from.</h2>
+        <p class="lede">
+          <code>{"{{variables}}"}</code> resolve through seven layers, from lowest to highest. Hover one in the app and Peafowl
+          shows which layer it comes from. Try it here: switch layers on and off.
+        </p>
+
+        <div class="result" aria-live="polite">
+          <div class="r-label">Resolved URL</div>
+          <div class="r-url mono">
+            <span data-r-value></span><span class="r-path">/products</span>
+          </div>
+          <div class="r-from" data-r-from></div>
+        </div>
+      </div>
+
+      <ol class="stack" data-prec>
+        {
+          layers
+            .slice()
+            .reverse()
+            .map((l, i) => (
+              <li class="layer" data-layer={l.id} data-value={l.value} data-name={l.name} data-where={l.where} data-rank={layers.length - i}>
+                <label>
+                  <input type="checkbox" checked={l.on} />
+                  <span class="switch" aria-hidden="true" />
+                  <span class="l-text">
+                    <span class="l-name">
+                      <span class="l-rank mono">{layers.length - i}</span> {l.name}
+                      <span class="l-badge">wins</span>
+                    </span>
+                    <span class="l-where">{l.where}</span>
+                  </span>
+                  <span class="l-value mono">{l.value}</span>
+                </label>
+              </li>
+            ))
+        }
+      </ol>
+    </div>
+  </div>
+</section>
+
+<script>
+  const stack = document.querySelector<HTMLElement>("[data-prec]")!;
+  const layers = [...stack.querySelectorAll<HTMLElement>("[data-layer]")]; // highest first
+  const valueEl = document.querySelector<HTMLElement>("[data-r-value]")!;
+  const fromEl = document.querySelector<HTMLElement>("[data-r-from]")!;
+
+  function update() {
+    let winner: HTMLElement | null = null;
+    for (const l of layers) {
+      const on = l.querySelector("input")!.checked;
+      l.classList.toggle("off", !on);
+      l.classList.remove("win", "shadowed");
+      if (on && !winner) winner = l;
+      else if (on) l.classList.add("shadowed");
+    }
+    const box = valueEl.closest(".result")!;
+    if (winner) {
+      winner.classList.add("win");
+      valueEl.textContent = winner.dataset.value!;
+      fromEl.textContent = `from ${winner.dataset.name} · ${winner.dataset.where}`;
+      box.classList.remove("unresolved");
+    } else {
+      valueEl.textContent = "{{baseUrl}}";
+      fromEl.textContent = "baseUrl isn't defined anywhere, so Peafowl won't send the request.";
+      box.classList.add("unresolved");
+    }
+    valueEl.classList.remove("tick");
+    void valueEl.offsetWidth;
+    valueEl.classList.add("tick");
+  }
+  stack.addEventListener("change", update);
+  update();
+</script>
+
+<style>
+  .night {
+    --n-bg: #0b1230;
+    --n-ink: #eef0fb;
+    --n-muted: #9aa3cc;
+    --n-line: rgb(255 255 255 / 0.1);
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1.05fr;
+    gap: clamp(2rem, 5vw, 4.5rem);
+    padding: clamp(2rem, 5vw, 4.5rem);
+    border-radius: 32px;
+    background:
+      radial-gradient(ellipse 60% 70% at 0% 100%, rgb(20 184 154 / 0.3), transparent 70%),
+      radial-gradient(ellipse 50% 60% at 100% 0%, rgb(126 87 194 / 0.35), transparent 70%),
+      radial-gradient(ellipse 40% 40% at 60% 110%, rgb(255 201 61 / 0.14), transparent 70%),
+      var(--n-bg);
+    color: var(--n-ink);
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+  }
+  .night .eyebrow {
+    color: var(--n-muted);
+  }
+  .night .lede {
+    color: #c9cdea;
+  }
+  .night .lede code {
+    color: #c4b5fd;
+    font-size: 0.9em;
+  }
+  .night .h2 em {
+    background-image: linear-gradient(100deg, #3fe0bd, var(--sky) 50%, #b79bff);
+  }
+
+  .result {
+    margin-top: 2.2rem;
+    padding: 1.2rem 1.3rem;
+    border-radius: 16px;
+    background: rgb(255 255 255 / 0.06);
+    border: 1px solid var(--n-line);
+  }
+  .r-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--n-muted);
+  }
+  .r-url {
+    margin-top: 0.4rem;
+    font-size: clamp(1rem, 2vw, 1.3rem);
+    font-weight: 600;
+    word-break: break-all;
+  }
+  [data-r-value] {
+    color: var(--gold);
+    display: inline-block;
+  }
+  [data-r-value]:global(.tick) {
+    animation: tick 0.45s var(--ease-spring);
+  }
+  @keyframes tick {
+    from {
+      transform: translateY(-8px);
+      opacity: 0;
+    }
+  }
+  .r-path {
+    color: var(--n-ink);
+  }
+  .r-from {
+    margin-top: 0.35rem;
+    font-size: 0.88rem;
+    color: var(--n-muted);
+  }
+  .result:global(.unresolved) [data-r-value] {
+    color: #ff9b8a;
+  }
+
+  .stack {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem;
+    align-content: center;
+  }
+  .layer label {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.7rem 0.95rem;
+    border-radius: 14px;
+    background: rgb(255 255 255 / 0.05);
+    border: 1px solid var(--n-line);
+    cursor: pointer;
+    transition:
+      background-color 0.25s,
+      border-color 0.25s,
+      transform 0.35s var(--ease-spring),
+      opacity 0.25s;
+  }
+  .layer label:hover {
+    background: rgb(255 255 255 / 0.09);
+  }
+  .layer input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .switch {
+    position: relative;
+    width: 2.3rem;
+    height: 1.35rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.16);
+    transition: background-color 0.25s;
+  }
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: calc(1.35rem - 6px);
+    height: calc(1.35rem - 6px);
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 0.3s var(--ease-spring);
+  }
+  .layer input:checked + .switch {
+    background: var(--teal);
+  }
+  .layer input:checked + .switch::after {
+    transform: translateX(0.95rem);
+  }
+  .layer input:focus-visible + .switch {
+    outline: 2.5px solid var(--sky);
+    outline-offset: 3px;
+  }
+  .l-text {
+    display: grid;
+    min-width: 0;
+  }
+  .l-name {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-weight: 650;
+  }
+  .l-rank {
+    font-size: 0.72rem;
+    color: var(--n-muted);
+  }
+  .l-where {
+    font-size: 0.8rem;
+    color: var(--n-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .l-value {
+    font-size: 0.78rem;
+    color: #c9cdea;
+    white-space: nowrap;
+    transition: opacity 0.25s;
+  }
+  .l-badge {
+    display: none;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 0.1rem 0.45rem;
+    border-radius: 999px;
+    background: var(--gold);
+    color: var(--navy);
+  }
+  .layer:global(.off) .l-value {
+    opacity: 0.35;
+  }
+  .layer:global(.shadowed) .l-value {
+    text-decoration: line-through;
+    opacity: 0.55;
+  }
+  .layer:global(.win) label {
+    background: rgb(255 201 61 / 0.12);
+    border-color: rgb(255 201 61 / 0.55);
+    transform: translateX(-8px);
+    box-shadow: 0 10px 30px -12px rgb(255 201 61 / 0.4);
+  }
+  .layer:global(.win) .l-badge {
+    display: inline-block;
+    animation: tick 0.4s var(--ease-spring);
+  }
+  .layer:global(.win) .l-value {
+    color: var(--gold);
+  }
+
+  @media (max-width: 960px) {
+    .night {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .l-value {
+      display: none;
+    }
+    .layer:global(.win) label {
+      transform: none;
+    }
+  }
+</style>

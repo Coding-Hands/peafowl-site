@@ -1,0 +1,226 @@
+---
+import Mascot from "./Mascot.astro";
+import Icon from "./Icon.astro";
+import { site, releasesUrl } from "../site.config";
+import { getRelease, type Platform } from "../lib/release";
+
+const release = await getRelease();
+const platforms: { id: Platform; name: string; icon: "windows" | "apple" | "linux"; req: string }[] = [
+  { id: "windows", name: "Windows", icon: "windows", req: "Windows 10 or 11" },
+  { id: "macos", name: "macOS", icon: "apple", req: "macOS 10.15 or later · universal" },
+  { id: "linux", name: "Linux", icon: "linux", req: "x86_64 · AppImage, DEB or RPM" },
+];
+---
+
+<section class="section download" id="download">
+  <div class="container">
+    <div class="panel reveal">
+      <Mascot pose="cool" class="mascot dl-mascot" />
+
+      <div class="head">
+        {
+          site.launched ? (
+            <>
+              <h2 class="h2">Get Peafowl</h2>
+              <p class="lede">
+                Version {release.version} · free and open source. It updates itself on Windows, macOS and AppImage, and
+                always asks first.
+              </p>
+            </>
+          ) : (
+            <>
+              <h2 class="h2">Launching soon</h2>
+              <p class="lede">
+                Installers for Windows, macOS and Linux arrive on launch day, together with the source code. Until then,
+                the demos on this page are the best way to look around.
+              </p>
+            </>
+          )
+        }
+      </div>
+
+      <div class="platforms" data-platforms>
+        {
+          platforms.map((p) => {
+            const files = release.installers.filter((i) => i.platform === p.id);
+            const [primary, ...rest] = files;
+            return (
+              <article class="plat" data-platform={p.id}>
+                <span class="yours">Your system</span>
+                <div class="plat-h">
+                  <Icon name={p.icon} size={28} />
+                  <div>
+                    <h3>{p.name}</h3>
+                    <p>{p.req}</p>
+                  </div>
+                </div>
+                {site.launched ? (
+                  <a class="btn btn-cta dl" href={primary.url}>
+                    <Icon name="download" />
+                    {primary.label}
+                    {primary.sizeMb && <span class="size">{primary.sizeMb} MB</span>}
+                  </a>
+                ) : (
+                  <span class="btn dl" aria-disabled="true">
+                    {primary.label} · at launch
+                  </span>
+                )}
+                {rest.length > 0 && (
+                  <p class="alt">
+                    Also:{" "}
+                    {rest.map((r, i) => (
+                      <>
+                        {i > 0 && " · "}
+                        {site.launched ? <a href={r.url}>{r.label}</a> : <span>{r.label}</span>}
+                      </>
+                    ))}
+                  </p>
+                )}
+              </article>
+            );
+          })
+        }
+      </div>
+
+      <p class="foot">
+        You'll also want <a href="https://git-scm.com/downloads" rel="noopener">Git 2.25 or newer</a> for the Git features.
+        {
+          site.launched && (
+            <>
+              {" "}
+              <a href={releasesUrl}>All releases and checksums</a>.
+            </>
+          )
+        }
+      </p>
+    </div>
+  </div>
+</section>
+
+<script>
+  const ua = navigator.userAgent;
+  const os = /Windows/.test(ua) ? "windows" : /Mac/.test(ua) ? "macos" : /Linux|X11/.test(ua) && !/Android/.test(ua) ? "linux" : null;
+  if (os) {
+    const wrap = document.querySelector<HTMLElement>("[data-platforms]")!;
+    const card = wrap.querySelector<HTMLElement>(`[data-platform="${os}"]`);
+    if (card) {
+      card.classList.add("mine");
+      wrap.prepend(card);
+    }
+  }
+</script>
+
+<style>
+  .panel {
+    position: relative;
+    padding: clamp(2rem, 5vw, 4rem);
+    border-radius: 32px;
+    background:
+      radial-gradient(ellipse 60% 80% at 100% 0%, rgb(255 201 61 / 0.35), transparent 65%),
+      radial-gradient(ellipse 50% 70% at 0% 100%, rgb(20 184 154 / 0.22), transparent 70%),
+      var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-lg);
+  }
+  :global([data-theme="dark"]) .panel {
+    background:
+      radial-gradient(ellipse 60% 80% at 100% 0%, rgb(255 201 61 / 0.16), transparent 65%),
+      radial-gradient(ellipse 50% 70% at 0% 100%, rgb(20 184 154 / 0.18), transparent 70%),
+      var(--surface);
+  }
+  .dl-mascot {
+    position: absolute;
+    right: clamp(1rem, 4vw, 3.5rem);
+    top: clamp(-5.5rem, -8vw, -3rem);
+    width: clamp(160px, 20vw, 250px);
+    height: auto;
+    transform: rotate(4deg);
+  }
+  .head {
+    max-width: 38rem;
+    margin-bottom: 2.4rem;
+    padding-right: clamp(0px, 14vw, 180px);
+  }
+  .platforms {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+  }
+  .plat {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+    padding: 1.4rem;
+    border-radius: 20px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    transition: transform 0.35s var(--ease-spring);
+  }
+  .plat:hover {
+    transform: translateY(-3px);
+  }
+  .plat:global(.mine) {
+    border-color: color-mix(in oklab, var(--gold-deep) 70%, transparent);
+    box-shadow: 0 0 0 3px rgb(255 201 61 / 0.3);
+  }
+  .yours {
+    display: none;
+    position: absolute;
+    top: -0.7rem;
+    left: 1.2rem;
+    padding: 0.15rem 0.6rem;
+    border-radius: 999px;
+    background: var(--gold);
+    color: var(--navy);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+  }
+  .plat:global(.mine) .yours {
+    display: block;
+  }
+  .plat-h {
+    display: flex;
+    gap: 0.9rem;
+    align-items: center;
+  }
+  .plat-h h3 {
+    font-size: 1.35rem;
+  }
+  .plat-h p {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .dl {
+    width: 100%;
+  }
+  .plat:not(.mine) .btn-cta {
+    --btn-bg: var(--surface);
+    --btn-line: var(--line-strong);
+    box-shadow: none;
+  }
+  .size {
+    font-weight: 500;
+    opacity: 0.7;
+    font-size: 0.85em;
+  }
+  .alt {
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+  .foot {
+    margin-top: 2rem;
+    font-size: 0.92rem;
+    color: var(--muted);
+  }
+  @media (max-width: 900px) {
+    .platforms {
+      grid-template-columns: 1fr;
+    }
+    .head {
+      padding-right: 0;
+      padding-top: 3rem;
+    }
+  }
+</style>

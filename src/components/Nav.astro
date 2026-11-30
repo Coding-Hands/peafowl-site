@@ -1,0 +1,184 @@
+---
+import Icon from "./Icon.astro";
+import { site, repoUrl, docsUrl } from "../site.config";
+
+const links = [
+  { href: "#files", label: "How it works" },
+  { href: "#features", label: "Features" },
+  ...(site.launched ? [{ href: docsUrl, label: "Docs" }] : []),
+  { href: "#download", label: "Download" },
+];
+---
+
+<header class="nav" data-nav>
+  <div class="container nav-inner">
+    <a class="brand" href="/" aria-label="Peafowl home">
+      <img src="/favicon.svg" alt="" width="34" height="34" />
+      <span>Peafowl</span>
+    </a>
+
+    <nav aria-label="Main">
+      <ul class="links">
+        {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+      </ul>
+    </nav>
+
+    <div class="actions">
+      <button class="icon-btn search" type="button" data-palette-open aria-label="Open command palette (Ctrl+K)">
+        <Icon name="search" size={17} />
+        <span class="search-label">Jump to…</span>
+        <kbd data-mod>Ctrl</kbd><kbd>K</kbd>
+      </button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Change theme">
+        <span class="theme-ico sys"><Icon name="monitor" size={18} /></span>
+        <span class="theme-ico light"><Icon name="sun" size={18} /></span>
+        <span class="theme-ico dark"><Icon name="moon" size={18} /></span>
+      </button>
+      {
+        site.launched && (
+          <a class="icon-btn" href={repoUrl} aria-label="Peafowl on GitHub">
+            <Icon name="github" size={18} />
+          </a>
+        )
+      }
+      <a class="btn btn-cta btn-sm" href={site.launched ? "#download" : "#demo"}>
+        {site.launched ? "Download" : "Try the demo"}
+      </a>
+    </div>
+  </div>
+</header>
+
+<script>
+  const nav = document.querySelector<HTMLElement>("[data-nav]")!;
+  const onScroll = () => nav.classList.toggle("scrolled", scrollY > 8);
+  addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+  if (/Mac|iPhone|iPad/.test(navigator.platform)) {
+    document.querySelectorAll("[data-mod]").forEach((k) => (k.textContent = "⌘"));
+  }
+  const btn = document.querySelector<HTMLButtonElement>("[data-theme-toggle]")!;
+  const label = () => {
+    const pref = document.documentElement.dataset.themePref || "system";
+    btn.setAttribute("aria-label", `Theme: ${pref}. Click to change.`);
+    btn.title = `Theme: ${pref}`;
+  };
+  document.addEventListener("themechange", label);
+  label();
+</script>
+
+<style>
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    transition:
+      background-color 0.3s,
+      border-color 0.3s,
+      backdrop-filter 0.3s;
+    border-bottom: 1px solid transparent;
+  }
+  .nav:global(.scrolled) {
+    background: color-mix(in oklab, var(--bg) 78%, transparent);
+    backdrop-filter: blur(14px) saturate(1.4);
+    border-bottom-color: var(--line);
+  }
+  .nav-inner {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    height: 4.25rem;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--ink);
+    text-decoration: none;
+    font-family: var(--font-display);
+    font-weight: 750;
+    font-size: 1.3rem;
+    letter-spacing: -0.03em;
+  }
+  .brand img {
+    transition: transform 0.5s var(--ease-spring);
+  }
+  .brand:hover img {
+    transform: rotate(-8deg) scale(1.08);
+  }
+  .links {
+    display: flex;
+    gap: 0.25rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .links a {
+    display: block;
+    padding: 0.45rem 0.8rem;
+    border-radius: 999px;
+    color: var(--ink-2);
+    text-decoration: none;
+    font-weight: 550;
+    font-size: 0.97rem;
+    transition: background-color 0.2s, color 0.2s;
+  }
+  .links a:hover {
+    background: var(--bg-2);
+    color: var(--ink);
+  }
+  .actions {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    height: 2.4rem;
+    min-width: 2.4rem;
+    justify-content: center;
+    padding: 0 0.6rem;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s, transform 0.2s;
+  }
+  .icon-btn:hover {
+    color: var(--ink);
+    border-color: var(--line-strong);
+  }
+  .search {
+    padding: 0 0.5rem 0 0.8rem;
+  }
+  .search-label {
+    font-size: 0.9rem;
+    margin-right: 1.2rem;
+    color: var(--muted);
+  }
+  .search kbd {
+    font-size: 0.7rem;
+  }
+  .theme-ico {
+    display: none;
+  }
+  :global([data-theme-pref="system"]) .theme-ico.sys,
+  :global([data-theme-pref="light"]) .theme-ico.light,
+  :global([data-theme-pref="dark"]) .theme-ico.dark {
+    display: contents;
+  }
+
+  @media (max-width: 920px) {
+    .links,
+    .search-label,
+    .search kbd {
+      display: none;
+    }
+    .search {
+      padding: 0;
+    }
+  }
+</style>

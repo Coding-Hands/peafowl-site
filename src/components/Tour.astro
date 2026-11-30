@@ -1,0 +1,176 @@
+---
+import Mascot from "./Mascot.astro";
+import Ocellus from "./Ocellus.astro";
+import Icon from "./Icon.astro";
+import { site } from "../site.config";
+---
+
+<section class="section tour" id="tour">
+  <div class="container grid">
+    <div class="art reveal">
+      <div class="halo" aria-hidden="true"></div>
+      <Mascot pose="focused" class="mascot" />
+    </div>
+
+    <div class="copy">
+      <div class="section-head reveal">
+        <p class="eyebrow"><Ocellus /> Guided tour</p>
+        <h2 class="h2">Look around in <em>two minutes</em>.</h2>
+        <p class="lede">
+          The sample workspace is a guided tour that works straight away against free public APIs. It covers requests,
+          auth, scripts, the runner and the protocols. No setup or keys needed.
+        </p>
+      </div>
+
+      <ol class="steps reveal" style="--d: 100ms">
+        <li><span>1</span><p>Install Peafowl and open it.</p></li>
+        <li><span>2</span><p>Choose <b>Clone repository</b> on the start screen.</p></li>
+        <li><span>3</span><p>Paste this URL and press <b>Clone</b>:</p></li>
+      </ol>
+
+      <div class="clone reveal" style="--d: 180ms">
+        <code class="mono">{site.sampleWorkspace}</code>
+        {
+          site.launched ? (
+            <button type="button" class="copy-btn" data-copy={site.sampleWorkspace} aria-label="Copy the sample workspace URL">
+              <Icon name="copy" size={16} />
+              <span data-copy-label>Copy</span>
+            </button>
+          ) : (
+            <span class="soon">At launch</span>
+          )
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: 0.85fr 1.15fr;
+    gap: clamp(2rem, 6vw, 5rem);
+    align-items: center;
+  }
+  .art {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+  }
+  .halo {
+    position: absolute;
+    inset: 6%;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 50% 55%, var(--surface) 0 38%, transparent 39%),
+      conic-gradient(from 200deg, var(--teal), var(--green), var(--gold), var(--blue), var(--purple), var(--teal));
+    opacity: 0.35;
+    filter: blur(2px);
+    animation: spin 40s linear infinite;
+  }
+  :global([data-theme="dark"]) .halo {
+    opacity: 0.45;
+    background:
+      radial-gradient(circle at 50% 55%, var(--bg) 0 38%, transparent 39%),
+      conic-gradient(from 200deg, var(--teal), var(--green), var(--gold), var(--blue), var(--purple), var(--teal));
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+  .art .mascot {
+    position: relative;
+    width: 92%;
+    height: auto;
+    animation: bob 5s ease-in-out infinite;
+  }
+  @keyframes bob {
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+
+  .steps {
+    list-style: none;
+    margin: 0 0 1.2rem;
+    padding: 0;
+    display: grid;
+    gap: 0.75rem;
+    font-size: 1.05rem;
+  }
+  .steps li {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+  }
+  .steps span {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--bg);
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 0.95rem;
+  }
+  .clone {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.5rem 0.5rem 0.5rem 1rem;
+    border-radius: 14px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-sm);
+  }
+  .clone code {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.85rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .copy-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    height: 2.4rem;
+    padding: 0 0.95rem;
+    border-radius: 10px;
+    border: 1px solid var(--line-strong);
+    background: var(--bg);
+    font-weight: 650;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: background-color 0.2s;
+  }
+  .copy-btn:global(.copied) {
+    background: var(--teal);
+    border-color: var(--teal);
+    color: #fff;
+  }
+  .soon {
+    flex: none;
+    padding: 0.4rem 0.8rem;
+    border-radius: 10px;
+    background: var(--bg-2);
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  @media (max-width: 860px) {
+    .grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .art {
+      max-width: 340px;
+      margin-inline: auto;
+    }
+  }
+</style>

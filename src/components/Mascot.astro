@@ -1,0 +1,357 @@
+---
+/**
+ * The Peafowl mascot, drawn as vector art so it stays sharp at any size and
+ * can move: it blinks, sways its tail, twinkles, and its eyes follow the
+ * pointer. One character, three poses:
+ *   focused: headphones, typing on a laptop
+ *   cool:    sunglasses and a thumbs-up
+ *   wink:    winking, holding a </> card
+ */
+interface Props {
+  pose: "focused" | "cool" | "wink";
+  class?: string;
+  /** Accessible name. Omit for decorative use. */
+  label?: string;
+  [key: string]: unknown;
+}
+
+const { pose, class: cls, label, ...rest } = Astro.props;
+const id = `m${Math.random().toString(36).slice(2, 8)}`;
+const u = (name: string) => `url(#${id}-${name})`;
+
+// Tail feathers: [angle, length]. The fan sits behind the body; "wink" mirrors it.
+const feathers: [number, number][] = [
+  [-112, 176],
+  [-90, 200],
+  [-68, 214],
+  [-46, 218],
+  [-24, 212],
+  [-2, 200],
+  [22, 182],
+  [46, 160],
+];
+
+const star = (x: number, y: number, s: number) =>
+  `M${x} ${y - s}Q${x + s * 0.18} ${y - s * 0.18} ${x + s} ${y}Q${x + s * 0.18} ${y + s * 0.18} ${x} ${y + s}Q${x - s * 0.18} ${y + s * 0.18} ${x - s} ${y}Q${x - s * 0.18} ${y - s * 0.18} ${x} ${y - s}Z`;
+
+const BODY =
+  "M200 96C249 96 281 132 281 178C281 204 272 221 266 232C285 252 292 279 286 305C278 338 246 352 200 352C154 352 122 338 114 305C108 279 115 252 134 232C128 221 119 204 119 178C119 132 151 96 200 96Z";
+const OUTLINE = "#1a4cb4";
+---
+
+<svg
+  class:list={["peafowl-mascot", `pose-${pose}`, cls]}
+  viewBox="0 0 400 400"
+  width="400"
+  height="400"
+  role={label ? "img" : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : "true"}
+  data-mascot
+  {...rest}
+>
+  <defs>
+    <linearGradient id={`${id}-body`} x1="0.25" y1="0" x2="0.75" y2="1">
+      <stop offset="0" stop-color="#62cdfb"></stop>
+      <stop offset="0.42" stop-color="#2b98f3"></stop>
+      <stop offset="1" stop-color="#1d5cd0"></stop>
+    </linearGradient>
+    <radialGradient id={`${id}-belly`} cx="0.5" cy="0.35" r="0.65">
+      <stop offset="0" stop-color="#46d6e6" stop-opacity="0.95"></stop>
+      <stop offset="0.6" stop-color="#25b0e6" stop-opacity="0.55"></stop>
+      <stop offset="1" stop-color="#25b0e6" stop-opacity="0"></stop>
+    </radialGradient>
+    <linearGradient id={`${id}-wing`} x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3fb0f7"></stop>
+      <stop offset="1" stop-color="#1f62d6"></stop>
+    </linearGradient>
+    <linearGradient id={`${id}-feather`} x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#109e86"></stop>
+      <stop offset="0.5" stop-color="#2fbf7a"></stop>
+      <stop offset="1" stop-color="#86dc5a"></stop>
+    </linearGradient>
+    <radialGradient id={`${id}-ring`} cx="0.5" cy="0.55" r="0.5">
+      <stop offset="0.62" stop-color="#ffd24d"></stop>
+      <stop offset="1" stop-color="#f0a02e"></stop>
+    </radialGradient>
+    <radialGradient id={`${id}-pupil`} cx="0.45" cy="0.4" r="0.6">
+      <stop offset="0" stop-color="#3a8af0"></stop>
+      <stop offset="1" stop-color="#2148c4"></stop>
+    </radialGradient>
+    <linearGradient id={`${id}-beak`} x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffcf52"></stop>
+      <stop offset="1" stop-color="#e38f30"></stop>
+    </linearGradient>
+    <linearGradient id={`${id}-dark`} x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3a3684"></stop>
+      <stop offset="1" stop-color="#1d1a4a"></stop>
+    </linearGradient>
+    <linearGradient id={`${id}-phones`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8a6cf0"></stop>
+      <stop offset="1" stop-color="#5236b8"></stop>
+    </linearGradient>
+    <linearGradient id={`${id}-lens`} x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1c2550"></stop>
+      <stop offset="1" stop-color="#070a1c"></stop>
+    </linearGradient>
+    <clipPath id={`${id}-bodyclip`}><path d={BODY}></path></clipPath>
+  </defs>
+
+  <!-- Tail fan -->
+  <g class="m-tail" transform={pose === "wink" ? "translate(408 0) scale(-1 1)" : undefined}>
+    <g class="m-tail-sway">
+      {
+        feathers.map(([a, len]) => {
+          const k = len / 200;
+          return (
+            <g transform={`translate(208 300) rotate(${a}) scale(${k})`}>
+              <path
+                d="M0 0C-30 -46 -74 -122 -46 -170C-30 -196 -12 -204 0 -204C12 -204 30 -196 46 -170C74 -122 30 -46 0 0Z"
+                fill={u("feather")}
+                stroke="#14806a"
+                stroke-width="4"
+                stroke-linejoin="round"
+              />
+              <ellipse cx="0" cy="-148" rx="33" ry="40" fill={u("ring")} />
+              <ellipse cx="0" cy="-143" rx="23" ry="29" fill="#12b39a" />
+              <ellipse cx="0" cy="-139" rx="16" ry="20" fill={u("pupil")} />
+              <ellipse cx="0" cy="-135" rx="7.5" ry="9.5" fill="#101533" />
+            </g>
+          );
+        })
+      }
+    </g>
+  </g>
+
+  {/* Arms behind the body */}
+  {
+    pose === "cool" && (
+      <g class="m-thumb">
+        <path
+          d="M262 298C292 296 312 278 318 250L296 242C292 260 282 270 262 274Z"
+          fill={u("wing")}
+          stroke={OUTLINE}
+          stroke-width="4.5"
+          stroke-linejoin="round"
+        />
+        <rect x="292" y="220" width="40" height="36" rx="14" fill={u("wing")} stroke={OUTLINE} stroke-width="4.5" />
+        <rect x="300" y="190" width="15" height="40" rx="7.5" fill={u("wing")} stroke={OUTLINE} stroke-width="4.5" />
+        <path d="M304 234H326M304 245H324" stroke={OUTLINE} stroke-width="3" stroke-linecap="round" opacity="0.55" />
+      </g>
+    )
+  }
+
+  <!-- Body -->
+  <path d={BODY} fill={u("body")}></path>
+  <g clip-path={`url(#${id}-bodyclip)`}>
+    <ellipse cx="200" cy="312" rx="70" ry="52" fill={u("belly")}></ellipse>
+    <ellipse cx="160" cy="128" rx="30" ry="18" fill="#fff" opacity="0.22" transform="rotate(-28 160 128)"></ellipse>
+  </g>
+  <path d={BODY} fill="none" stroke={OUTLINE} stroke-width="5" stroke-linejoin="round"></path>
+
+  <!-- Crest -->
+  <g class="m-crest" stroke-linecap="round">
+    <path d="M194 92C190 78 182 66 172 58M201 90C201 74 203 60 208 46M208 92C216 80 226 72 238 66" fill="none" stroke={OUTLINE} stroke-width="4.5"></path>
+    <g transform="translate(170 56) rotate(-48)">
+      <path d="M0 0C-10 -6 -14 -22 0 -32C14 -22 10 -6 0 0Z" fill={u("ring")} stroke="#d18a26" stroke-width="3" stroke-linejoin="round"></path>
+    </g>
+    <g transform="translate(209 46) rotate(6)">
+      <path d="M0 0C-13 -8 -17 -28 0 -40C17 -28 13 -8 0 0Z" fill="#2fbf7a" stroke="#14806a" stroke-width="3" stroke-linejoin="round"></path>
+      <ellipse cx="0" cy="-20" rx="7.5" ry="10" fill={u("ring")}></ellipse>
+      <ellipse cx="0" cy="-18" rx="4.5" ry="6" fill={u("pupil")}></ellipse>
+    </g>
+    <g transform="translate(240 65) rotate(58)">
+      <path d="M0 0C-10 -6 -14 -22 0 -32C14 -22 10 -6 0 0Z" fill={u("ring")} stroke="#d18a26" stroke-width="3" stroke-linejoin="round"></path>
+    </g>
+  </g>
+
+  <!-- Cheeks -->
+  <ellipse cx="148" cy="206" rx="13" ry="7.5" fill="#f47fbd" opacity="0.6"></ellipse>
+  <ellipse cx="254" cy="206" rx="13" ry="7.5" fill="#f47fbd" opacity="0.6"></ellipse>
+
+  <!-- Eyes -->
+  {
+    pose !== "cool" && (
+      <g class="m-look">
+        <g class="m-eye">
+          <ellipse cx="170" cy="176" rx="15.5" ry="20" fill="#0f1433" />
+          <circle cx="164" cy="167" r="6" fill="#fff" />
+          <circle cx="175" cy="186" r="2.6" fill="#fff" opacity="0.85" />
+        </g>
+        {pose === "wink" ? (
+          <path d="M216 180Q232 162 248 180" fill="none" stroke="#0f1433" stroke-width="6.5" stroke-linecap="round" />
+        ) : (
+          <g class="m-eye">
+            <ellipse cx="232" cy="176" rx="15.5" ry="20" fill="#0f1433" />
+            <circle cx="226" cy="167" r="6" fill="#fff" />
+            <circle cx="237" cy="186" r="2.6" fill="#fff" opacity="0.85" />
+          </g>
+        )}
+      </g>
+    )
+  }
+
+  <!-- Beak -->
+  <path
+    d="M188 199Q203 190 220 198L208 224Q205 229 201 224Z"
+    fill={u("beak")}
+    stroke="#b86c1e"
+    stroke-width="3"
+    stroke-linejoin="round"
+  ></path>
+  <path d="M192 203Q203 199 215 203" stroke="#b86c1e" stroke-width="2" fill="none" opacity="0.5" stroke-linecap="round"></path>
+
+  {/* Pose props in front */}
+  {
+    pose === "focused" && (
+      <g>
+        <path d="M118 176C114 96 286 96 282 176" fill="none" stroke="#3d2a91" stroke-width="15" stroke-linecap="round" />
+        <path d="M118 176C114 96 286 96 282 176" fill="none" stroke={u("phones")} stroke-width="9" stroke-linecap="round" />
+        <rect x="98" y="148" width="36" height="60" rx="17" fill={u("phones")} stroke="#3d2a91" stroke-width="4.5" />
+        <rect x="266" y="148" width="36" height="60" rx="17" fill={u("phones")} stroke="#3d2a91" stroke-width="4.5" />
+        <rect x="106" y="160" width="9" height="34" rx="4.5" fill="#fff" opacity="0.25" />
+        <rect x="274" y="160" width="9" height="34" rx="4.5" fill="#fff" opacity="0.25" />
+
+        <path d="M166 258L320 242L330 336L176 352Z" fill={u("dark")} stroke="#151236" stroke-width="5" stroke-linejoin="round" />
+        <path d="M150 352L330 336L344 348L162 366Z" fill="#232055" stroke="#151236" stroke-width="5" stroke-linejoin="round" />
+        <g transform="translate(248 297) rotate(-6)">
+          <ellipse rx="17" ry="21" fill={u("ring")} />
+          <ellipse cy="2" rx="12" ry="15" fill="#12b39a" />
+          <ellipse cy="4" rx="8" ry="10.5" fill={u("pupil")} />
+          <ellipse cy="6" rx="4" ry="5" fill="#101533" />
+        </g>
+        <ellipse cx="180" cy="352" rx="18" ry="11" fill={u("wing")} stroke={OUTLINE} stroke-width="4.5" transform="rotate(-8 180 352)" />
+        <ellipse cx="318" cy="338" rx="18" ry="11" fill={u("wing")} stroke={OUTLINE} stroke-width="4.5" transform="rotate(-8 318 338)" />
+      </g>
+    )
+  }
+
+  {
+    pose === "cool" && (
+      <g>
+        <path
+          d="M126 256C116 292 146 324 194 320C214 318 224 304 214 294C202 284 188 298 168 292C150 286 140 272 136 254Z"
+          fill={u("wing")}
+          stroke={OUTLINE}
+          stroke-width="4.5"
+          stroke-linejoin="round"
+        />
+        <g class="m-shades">
+          <path d="M140 165L118 159M262 165L284 159" stroke="#f2b430" stroke-width="6" stroke-linecap="round" />
+          <path
+            d="M142 164Q141 156 150 156H192Q199 157 197 166L193 188Q190 201 176 201H159Q146 201 144 188Z"
+            fill={u("lens")}
+            stroke="#ffc93d"
+            stroke-width="6"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M260 164Q261 156 252 156H210Q203 157 205 166L209 188Q212 201 226 201H243Q256 201 258 188Z"
+            fill={u("lens")}
+            stroke="#ffc93d"
+            stroke-width="6"
+            stroke-linejoin="round"
+          />
+          <path d="M197 166Q201 159 205 166" fill="none" stroke="#ffc93d" stroke-width="6" stroke-linecap="round" />
+          <path d="M152 168Q159 163 168 164M214 168Q221 163 230 164" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity="0.45" />
+        </g>
+        <g class="m-sparkles" fill="#ffc93d" stroke="#e8a12e" stroke-width="1.5" stroke-linejoin="round">
+          <path class="sp sp1" d={star(76, 150, 22)} />
+          <path class="sp sp2" d={star(338, 128, 18)} />
+          <path class="sp sp3" d={star(356, 172, 11)} />
+          <path class="sp sp4" d={star(306, 86, 9)} />
+        </g>
+      </g>
+    )
+  }
+
+  {
+    pose === "wink" && (
+      <g>
+        <g transform="rotate(-8 128 300)">
+          <rect x="66" y="246" width="124" height="104" rx="16" fill={u("dark")} stroke="#151236" stroke-width="5" />
+          <path
+            d="M106 280L88 298L106 316M150 280L168 298L150 316M136 274L120 322"
+            fill="none"
+            stroke="#fff"
+            stroke-width="7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </g>
+        <ellipse cx="190" cy="314" rx="17" ry="12" fill={u("wing")} stroke={OUTLINE} stroke-width="4.5" transform="rotate(-70 190 314)" />
+        <g class="m-sparkles" fill="#ffc93d" stroke="#e8a12e" stroke-width="1.5" stroke-linejoin="round">
+          <path class="sp sp2" d={star(300, 70, 12)} />
+        </g>
+      </g>
+    )
+  }
+</svg>
+
+<style>
+  .peafowl-mascot {
+    overflow: visible;
+    height: auto;
+  }
+  .m-tail-sway {
+    transform-box: view-box;
+    transform-origin: 208px 300px;
+    animation: m-sway 5.5s ease-in-out infinite alternate;
+  }
+  @keyframes m-sway {
+    from { transform: rotate(-2.5deg); }
+    to { transform: rotate(2.5deg); }
+  }
+  .m-crest {
+    transform-box: view-box;
+    transform-origin: 202px 94px;
+    animation: m-crest 3.2s ease-in-out infinite alternate;
+  }
+  @keyframes m-crest {
+    from { transform: rotate(-3deg); }
+    to { transform: rotate(3deg); }
+  }
+  .m-look {
+    transform: translate(var(--look-x, 0px), var(--look-y, 0px));
+    transition: transform 0.25s ease-out;
+  }
+  .m-eye {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: m-blink 5s infinite;
+  }
+  @keyframes m-blink {
+    0%, 93%, 100% { transform: scaleY(1); }
+    95% { transform: scaleY(0.1); }
+  }
+  .m-thumb {
+    transform-box: view-box;
+    transform-origin: 266px 290px;
+    animation: m-thumb 2.6s ease-in-out infinite;
+  }
+  @keyframes m-thumb {
+    0%, 70%, 100% { transform: rotate(0deg); }
+    80% { transform: rotate(-7deg); }
+    90% { transform: rotate(2deg); }
+  }
+  .sp {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: m-twinkle 2.4s ease-in-out infinite;
+  }
+  .sp2 { animation-delay: 0.6s; }
+  .sp3 { animation-delay: 1.1s; }
+  .sp4 { animation-delay: 1.6s; }
+  @keyframes m-twinkle {
+    0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    50% { transform: scale(0.55) rotate(25deg); opacity: 0.6; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .m-tail-sway, .m-crest, .m-eye, .m-thumb, .sp {
+      animation: none;
+    }
+    .m-look {
+      transition: none;
+    }
+  }
+</style>
