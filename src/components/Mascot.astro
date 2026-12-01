@@ -173,13 +173,28 @@ const OUTLINE = "#1a4cb4";
   {
     pose !== "cool" && (
       <g class="m-look">
-        <g class="m-eye">
+        {/* In the wink pose the open eye holds still; the winking eye does the moving. */}
+        <g class={pose === "wink" ? undefined : "m-eye"}>
           <ellipse cx="170" cy="176" rx="15.5" ry="20" fill="#0f1433" />
           <circle cx="164" cy="167" r="6" fill="#fff" />
           <circle cx="175" cy="186" r="2.6" fill="#fff" opacity="0.85" />
         </g>
         {pose === "wink" ? (
-          <path d="M216 180Q232 162 248 180" fill="none" stroke="#0f1433" stroke-width="6.5" stroke-linecap="round" />
+          <g>
+            <g class="m-wink-open">
+              <ellipse cx="232" cy="176" rx="15.5" ry="20" fill="#0f1433" />
+              <circle cx="226" cy="167" r="6" fill="#fff" />
+              <circle cx="237" cy="186" r="2.6" fill="#fff" opacity="0.85" />
+            </g>
+            <path
+              class="m-wink-shut"
+              d="M216 180Q232 162 248 180"
+              fill="none"
+              stroke="#0f1433"
+              stroke-width="6.5"
+              stroke-linecap="round"
+            />
+          </g>
         ) : (
           <g class="m-eye">
             <ellipse cx="232" cy="176" rx="15.5" ry="20" fill="#0f1433" />
@@ -324,6 +339,27 @@ const OUTLINE = "#1a4cb4";
     0%, 93%, 100% { transform: scaleY(1); }
     95% { transform: scaleY(0.1); }
   }
+  /* Wink pose: the winking eye rests shut, pops open for a moment, then
+     winks again. The resting (un-animated) state is the wink itself, so
+     reduced motion still shows the pose as drawn. */
+  .m-wink-open {
+    transform-box: fill-box;
+    transform-origin: center;
+    transform: scaleY(0.1);
+    opacity: 0;
+    animation: m-wink-open 5s infinite;
+  }
+  .m-wink-shut {
+    animation: m-wink-shut 5s infinite;
+  }
+  @keyframes m-wink-open {
+    0%, 56%, 94%, 100% { transform: scaleY(0.1); opacity: 0; }
+    60%, 89% { transform: scaleY(1); opacity: 1; }
+  }
+  @keyframes m-wink-shut {
+    0%, 56%, 94%, 100% { opacity: 1; }
+    59%, 90% { opacity: 0; }
+  }
   .m-thumb {
     transform-box: view-box;
     transform-origin: 266px 290px;
@@ -347,7 +383,7 @@ const OUTLINE = "#1a4cb4";
     50% { transform: scale(0.55) rotate(25deg); opacity: 0.6; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .m-tail-sway, .m-crest, .m-eye, .m-thumb, .sp {
+    .m-tail-sway, .m-crest, .m-eye, .m-wink-open, .m-wink-shut, .m-thumb, .sp {
       animation: none;
     }
     .m-look {
