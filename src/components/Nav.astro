@@ -10,6 +10,7 @@ const { stars } = await getRelease();
 
 const links = [
   { href: "#files", label: "How it works" },
+  { href: "#teams", label: "Teams" },
   { href: "#features", label: "Features" },
   { href: docsUrl, label: "Docs" },
   { href: "#download", label: "Download" },
@@ -185,6 +186,11 @@ const links = [
   .search {
     padding: 0 0.5rem 0 0.8rem;
   }
+  .gh,
+  .icon-btn,
+  .actions .btn {
+    flex: none;
+  }
   .gh {
     display: inline-flex;
     align-items: center;
@@ -244,7 +250,16 @@ const links = [
     display: contents;
   }
 
+  /* On phones the Ctrl+K palette is the least useful button; drop it to make room. */
+  @media (max-width: 480px) {
+    .search {
+      display: none;
+    }
+  }
   @media (max-width: 920px) {
+    .nav-inner {
+      gap: 0.75rem;
+    }
     .links,
     .search-label,
     .search kbd {

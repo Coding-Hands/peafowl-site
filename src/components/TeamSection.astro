@@ -1,0 +1,886 @@
+---
+/**
+ * "Built for teams": a five-step story of two people sharing a change
+ * through Git, from branch to teammate pull. Steps play on their own while
+ * the section is on screen; clicking a step (or Prev/Next) takes over.
+ */
+import Ocellus from "./Ocellus.astro";
+import Icon from "./Icon.astro";
+import Mascot from "./Mascot.astro";
+import { highlightJson } from "../lib/highlight";
+
+const steps = [
+  { who: "you", short: "Branch", title: "Branch", text: "Create a branch and add a Refund order request." },
+  { who: "you", short: "Commit", title: "Commit and push", text: "Commit from the app. The secret scan checks it first." },
+  { who: "sam", short: "Review", title: "Review", text: "Sam reviews a small, readable diff on your Git host." },
+  { who: "you", short: "Merge", title: "Merge", text: "Merge it like any other change. History and rollback come free." },
+  { who: "sam", short: "Pull", title: "Pull", text: "Sam pulls the new request and sets their own token, once." },
+];
+
+const newFile = JSON.stringify(
+  {
+    formatVersion: 1,
+    id: "01a2f3c4-5b6d-7e8f-9a0b-1c2d3e4f5a6b",
+    name: "Refund order",
+    method: "POST",
+    url: "{{baseUrl}}/orders/{{orderId}}/refund",
+    body: { type: "json", content: { reason: "damaged" } },
+  },
+  null,
+  2,
+).split("\n");
+
+const points = [
+  {
+    icon: "heart",
+    title: "No seats, no team plan",
+    text: "Your team is whoever can access the repository. Free for teams of any size.",
+  },
+  {
+    icon: "globe",
+    title: "Works with any Git host",
+    text: "GitHub, GitLab, Bitbucket, Azure DevOps or your own server, using the Git and credentials you already have.",
+  },
+  {
+    icon: "shield",
+    title: "Conflicts you can't get wrong",
+    text: "Keep yours or theirs, or open your editor. A file with conflict markers or broken JSON can't be marked resolved.",
+  },
+] as const;
+---
+
+<section class="section teams" id="teams">
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="eyebrow"><Ocellus /> Built for teams</p>
+      <h2 class="h2">Share requests the way you <em>share code</em>.</h2>
+      <p class="lede">
+        Branch, review and merge API changes in the same pull requests as the code they test. Everyone gets the same
+        requests, and each person keeps their own secrets.
+      </p>
+    </div>
+
+    <div class="story reveal" style="--d: 120ms" data-story data-inview>
+      <ol class="steps" role="list">
+        {
+          steps.map((s, i) => (
+            <li>
+              <button type="button" class="step" data-step={i} aria-current={i === 0 ? "step" : undefined}>
+                <span class:list={["who", s.who]} aria-hidden="true">
+                  {s.who === "you" ? "You" : "S"}
+                </span>
+                <span class="step-text">
+                  <b class="long">
+                    {i + 1}. {s.title}
+                  </b>
+                  <b class="short">{s.short}</b>
+                  <span>{s.text}</span>
+                </span>
+                <span class="bar" aria-hidden="true" />
+              </button>
+            </li>
+          ))
+        }
+        <li class="controls">
+          <button type="button" class="ctl" data-prev aria-label="Previous step">←</button>
+          <button type="button" class="ctl play" data-play aria-label="Pause the story">
+            <span class="ico-pause">❚❚</span><span class="ico-play">▶</span>
+          </button>
+          <button type="button" class="ctl" data-next aria-label="Next step">→</button>
+        </li>
+      </ol>
+
+      <div class="stage">
+        <Mascot pose="focused" class="mascot st-mascot m-focused" />
+        <Mascot pose="cool" class="mascot st-mascot m-cool" />
+
+        <!-- 1. Branch -->
+        <div class="panel window" data-panel="0">
+          <div class="window-bar">
+            <span class="window-dots"><i></i><i></i><i></i></span>
+            <span class="actor you">You</span>
+            <span class="branch-pill mono"><Icon name="branch" size={13} /> add-refund-order</span>
+          </div>
+          <div class="p-body">
+            <div class="new-branch a1">
+              <span class="mono muted">main</span>
+              <Icon name="arrow" size={14} />
+              <span class="mono strong">add-refund-order</span>
+              <span class="tag ok">Created</span>
+            </div>
+            <div class="tree a2">
+              <div class="t"><Icon name="layers" size={13} /> Store API</div>
+              <div class="t d1"><Icon name="folder" size={13} /> Orders</div>
+              <div class="t d2"><span class="method get">GET</span> List orders</div>
+              <div class="t d2"><span class="method get">GET</span> Get order</div>
+              <div class="t d2 fresh a3"><span class="method post">POST</span> Refund order <span class="badge-new">new</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Commit and push -->
+        <div class="panel window" data-panel="1">
+          <div class="window-bar">
+            <span class="window-dots"><i></i><i></i><i></i></span>
+            <span class="actor you">You</span>
+            <span class="muted-s">Source control</span>
+          </div>
+          <div class="p-body">
+            <div class="staged a1">
+              <span class="tag add">A</span>
+              <span class="mono">Store API/Orders/Refund order.request.json</span>
+            </div>
+            <div class="commit-box a2">
+              <span>Add Refund order request</span>
+              <span class="commit-btn">Commit</span>
+            </div>
+            <div class="check a3"><Icon name="shield" size={16} /> Secret scan: no secrets found</div>
+            <div class="check a4"><Icon name="check" size={16} /> Pushed to <span class="mono">origin/add-refund-order</span></div>
+          </div>
+        </div>
+
+        <!-- 3. Review (on the Git host) -->
+        <div class="panel window pr" data-panel="2">
+          <div class="window-bar">
+            <span class="window-dots"><i></i><i></i><i></i></span>
+            <span class="actor sam">Sam</span>
+            <span class="muted-s">Pull request on your Git host</span>
+          </div>
+          <div class="p-body">
+            <div class="pr-head a1">
+              <b>Add Refund order request</b>
+              <span class="mono muted">#42</span>
+              <span class="diffstat mono"><span class="plus">+{newFile.length}</span> <span class="minus">−0</span></span>
+            </div>
+            <div class="diff mono a2">
+              <div class="diff-file">Store API/Orders/Refund order.request.json</div>
+              {
+                newFile.map((l) => (
+                  <div class="dl">
+                    <span class="g">+</span>
+                    <span set:html={highlightJson(l)} />
+                  </div>
+                ))
+              }
+            </div>
+            <div class="approve a3">
+              <span class="who sam" aria-hidden="true">S</span>
+              <span><b>Sam</b> approved these changes</span>
+              <Icon name="check" size={16} />
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Merge -->
+        <div class="panel window" data-panel="3">
+          <div class="window-bar">
+            <span class="window-dots"><i></i><i></i><i></i></span>
+            <span class="actor you">You</span>
+            <span class="muted-s">History</span>
+          </div>
+          <div class="p-body merge">
+            <svg viewBox="0 0 420 150" class="graph a1" aria-hidden="true">
+              <path class="ln main" d="M20 110 H400" />
+              <path class="ln br" d="M90 110 C 120 110, 120 45, 150 45 H 270 C 300 45, 300 110, 330 110" />
+              <circle cx="20" cy="110" r="8" class="c main-c" />
+              <circle cx="90" cy="110" r="8" class="c main-c" />
+              <circle cx="200" cy="45" r="8" class="c br-c" />
+              <circle cx="330" cy="110" r="11" class="c merge-c" />
+              <text x="20" y="140" class="lbl">main</text>
+              <text x="160" y="25" class="lbl">add-refund-order</text>
+            </svg>
+            <div class="check a2"><Icon name="check" size={16} /> Merged into <span class="mono">main</span></div>
+          </div>
+        </div>
+
+        <!-- 5. Teammate pulls -->
+        <div class="panel window" data-panel="4">
+          <div class="window-bar">
+            <span class="window-dots"><i></i><i></i><i></i></span>
+            <span class="actor sam">Sam</span>
+            <span class="branch-pill mono"><Icon name="branch" size={13} /> main</span>
+          </div>
+          <div class="p-body">
+            <div class="toast a1"><Icon name="download" size={15} /> Pulled 1 commit from <span class="mono">origin/main</span></div>
+            <div class="tree a2">
+              <div class="t d1"><Icon name="folder" size={13} /> Orders</div>
+              <div class="t d2 fresh"><span class="method post">POST</span> Refund order <span class="badge-new">new</span></div>
+            </div>
+            <div class="secret a3">
+              <span class="mono">apiToken</span>
+              <span class="tag key"><Icon name="key" size={12} /> secret</span>
+              <span class="dots mono">••••••••••</span>
+            </div>
+            <div class="check a4"><Icon name="lock" size={16} /> Saved in Sam's credential store, not in Git</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <ul class="points">
+      {
+        points.map((p, i) => (
+          <li class="reveal" style={`--d:${i * 90}ms`}>
+            <span class="p-ico">
+              <Icon name={p.icon} size={18} />
+            </span>
+            <b>{p.title}</b>
+            <span>{p.text}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<script>
+  const story = document.querySelector<HTMLElement>("[data-story]")!;
+  const stepBtns = [...story.querySelectorAll<HTMLButtonElement>("[data-step]")];
+  const panels = [...story.querySelectorAll<HTMLElement>("[data-panel]")];
+  const playBtn = story.querySelector<HTMLButtonElement>("[data-play]")!;
+  const STEP_MS = 4800;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  let current = 0;
+  let playing = !reduce;
+  let visible = false;
+  let timer: number | undefined;
+
+  function show(i: number) {
+    current = (i + panels.length) % panels.length;
+    stepBtns.forEach((b, j) => {
+      if (j === current) b.setAttribute("aria-current", "step");
+      else b.removeAttribute("aria-current");
+    });
+    panels.forEach((p, j) => {
+      p.classList.toggle("active", j === current);
+      p.toggleAttribute("inert", j !== current);
+      p.setAttribute("aria-hidden", String(j !== current));
+    });
+    story.dataset.step = String(current);
+    // Restart the progress bar animation on the active step.
+    story.classList.remove("tick");
+    void story.offsetWidth;
+    story.classList.add("tick");
+    schedule();
+  }
+
+  function schedule() {
+    clearTimeout(timer);
+    story.classList.toggle("playing", playing && visible);
+    if (playing && visible) timer = window.setTimeout(() => show(current + 1), STEP_MS);
+  }
+
+  function setPlaying(p: boolean) {
+    playing = p;
+    playBtn.setAttribute("aria-label", p ? "Pause the story" : "Play the story");
+    story.classList.toggle("paused", !p);
+    schedule();
+  }
+
+  stepBtns.forEach((b, i) =>
+    b.addEventListener("click", () => {
+      setPlaying(false);
+      show(i);
+    }),
+  );
+  story.querySelector("[data-prev]")!.addEventListener("click", () => {
+    setPlaying(false);
+    show(current - 1);
+  });
+  story.querySelector("[data-next]")!.addEventListener("click", () => {
+    setPlaying(false);
+    show(current + 1);
+  });
+  playBtn.addEventListener("click", () => {
+    setPlaying(!playing);
+    if (playing) show(current + 1);
+  });
+
+  new IntersectionObserver(
+    ([e]) => {
+      visible = e.isIntersecting;
+      schedule();
+    },
+    { threshold: 0.35 },
+  ).observe(story);
+
+  setPlaying(playing);
+  show(0);
+</script>
+
+<style>
+  .story {
+    --step-ms: 4800ms;
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 1.5rem;
+    align-items: stretch;
+  }
+
+  /* ---- Step list ---- */
+  .steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem;
+    align-content: start;
+  }
+  .step {
+    position: relative;
+    display: flex;
+    gap: 0.85rem;
+    align-items: flex-start;
+    width: 100%;
+    padding: 0.85rem 1rem;
+    border-radius: 16px;
+    border: 1px solid transparent;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+    overflow: hidden;
+    transition: background-color 0.25s, border-color 0.25s;
+  }
+  .step:hover {
+    background: var(--bg-2);
+  }
+  .step[aria-current="step"] {
+    background: var(--surface);
+    border-color: var(--line);
+    box-shadow: var(--shadow-sm);
+  }
+  .step-text {
+    display: grid;
+    gap: 0.15rem;
+  }
+  .step-text .short {
+    display: none;
+  }
+  .step-text b {
+    font-family: var(--font-display);
+    font-size: 1.08rem;
+    letter-spacing: -0.01em;
+  }
+  .step-text span {
+    font-size: 0.92rem;
+    color: var(--muted);
+  }
+  .step[aria-current="step"] .step-text span {
+    color: var(--ink-2);
+  }
+  .bar {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 3px;
+    width: 0;
+    background: linear-gradient(90deg, var(--teal), var(--blue), var(--gold));
+  }
+  .story:global(.playing.tick) .step[aria-current="step"] .bar {
+    animation: fill var(--step-ms) linear forwards;
+  }
+  @keyframes fill {
+    to {
+      width: 100%;
+    }
+  }
+
+  .who {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: 50%;
+    font-size: 0.68rem;
+    font-weight: 800;
+    color: #fff;
+  }
+  .who.you {
+    background: linear-gradient(135deg, var(--sky), var(--blue-deep));
+  }
+  .who.sam {
+    background: linear-gradient(135deg, var(--gold), var(--gold-deep));
+    color: var(--navy);
+    font-size: 0.85rem;
+  }
+
+  .controls {
+    display: flex;
+    gap: 0.4rem;
+    padding: 0.4rem 0 0 1rem;
+  }
+  .ctl {
+    display: grid;
+    place-items: center;
+    width: 2.3rem;
+    height: 2.3rem;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-2);
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+  .ctl:hover {
+    border-color: var(--line-strong);
+    color: var(--ink);
+  }
+  .play .ico-play,
+  .story:global(.paused) .play .ico-pause {
+    display: none;
+  }
+  .story:global(.paused) .play .ico-play {
+    display: inline;
+  }
+  .play span {
+    font-size: 0.7rem;
+    letter-spacing: -0.1em;
+  }
+
+  /* ---- Stage ---- */
+  .stage {
+    position: relative;
+    min-height: 440px;
+    border-radius: 24px;
+    background:
+      radial-gradient(ellipse 60% 70% at 100% 0%, var(--glow-2), transparent 70%),
+      radial-gradient(ellipse 60% 70% at 0% 100%, var(--glow-1), transparent 70%),
+      var(--bg-2);
+    border: 1px solid var(--line);
+    padding: clamp(1.25rem, 3vw, 2.25rem);
+    display: grid;
+    isolation: isolate;
+  }
+  .panel {
+    grid-area: 1 / 1;
+    align-self: center;
+    width: min(100%, 560px);
+    justify-self: center;
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+    transition:
+      opacity 0.45s var(--ease-out),
+      transform 0.6s var(--ease-out);
+    pointer-events: none;
+  }
+  .panel:global(.active) {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+  /* Staggered entrance inside the active panel */
+  .panel [class*="a1"],
+  .panel [class*="a2"],
+  .panel [class*="a3"],
+  .panel [class*="a4"] {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  .panel:global(.active) :is(.a1, .a2, .a3, .a4) {
+    animation: rise-in 0.55s var(--ease-out) both;
+  }
+  .panel:global(.active) .a1 { animation-delay: 0.15s; }
+  .panel:global(.active) .a2 { animation-delay: 0.6s; }
+  .panel:global(.active) .a3 { animation-delay: 1.2s; }
+  .panel:global(.active) .a4 { animation-delay: 1.9s; }
+  @keyframes rise-in {
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .actor {
+    padding: 0.1rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 800;
+  }
+  .actor.you {
+    background: color-mix(in oklab, var(--blue) 18%, transparent);
+    color: var(--blue-deep);
+  }
+  :global([data-theme="dark"]) .actor.you {
+    color: var(--sky);
+  }
+  .actor.sam {
+    background: color-mix(in oklab, var(--gold) 28%, transparent);
+    color: var(--app-warn);
+  }
+  .branch-pill,
+  .muted-s {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.75rem;
+    color: var(--app-muted);
+  }
+  .p-body {
+    padding: 1.1rem;
+    display: grid;
+    gap: 0.75rem;
+    font-size: 0.86rem;
+  }
+  .muted {
+    color: var(--app-muted);
+  }
+  .strong {
+    font-weight: 700;
+  }
+  .new-branch {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.6rem 0.8rem;
+    border-radius: 10px;
+    border: 1px solid var(--app-line);
+  }
+  .new-branch :global(svg) {
+    color: var(--app-muted);
+  }
+  .tag {
+    margin-left: auto;
+    padding: 0.1rem 0.5rem;
+    border-radius: 6px;
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+  .tag.ok,
+  .tag.add {
+    background: var(--app-ok-bg);
+    color: var(--app-ok);
+  }
+  .tag.add {
+    margin-left: 0;
+  }
+  .tag.key {
+    margin-left: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    background: color-mix(in oklab, var(--gold) 25%, transparent);
+    color: var(--app-warn);
+  }
+  .tree {
+    padding: 0.4rem 0;
+    border-radius: 10px;
+    border: 1px solid var(--app-line);
+    background: var(--app-bg);
+  }
+  .t {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    height: 1.9rem;
+    padding-left: 0.8rem;
+    font-size: 0.82rem;
+  }
+  .t :global(svg) {
+    color: var(--app-muted);
+  }
+  .t.d1 {
+    padding-left: 1.5rem;
+  }
+  .t.d2 {
+    padding-left: 2.3rem;
+  }
+  .t .method {
+    width: 2.4em;
+    text-align: right;
+  }
+  .fresh {
+    background: color-mix(in oklab, var(--app-ok) 12%, transparent);
+  }
+  .badge-new {
+    margin-left: 0.3rem;
+    padding: 0 0.4rem;
+    border-radius: 4px;
+    font-size: 0.66rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    background: var(--app-ok);
+    color: var(--app-surface);
+  }
+
+  .staged {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.8rem;
+  }
+  .commit-box {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.45rem 0.45rem 0.45rem 0.8rem;
+    border-radius: 10px;
+    border: 1px solid var(--app-line);
+    background: var(--app-bg);
+  }
+  .commit-btn {
+    margin-left: auto;
+    padding: 0.35rem 0.9rem;
+    border-radius: 8px;
+    background: var(--app-accent);
+    color: var(--app-accent-fg);
+    font-weight: 650;
+    font-size: 0.8rem;
+  }
+  .check {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.55rem 0.8rem;
+    border-radius: 10px;
+    background: var(--app-ok-bg);
+    color: var(--app-ok);
+    font-weight: 600;
+  }
+  .check .mono {
+    font-size: 0.85em;
+  }
+
+  .pr-head {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+  .diffstat {
+    margin-left: auto;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+  .plus {
+    color: var(--app-ok);
+  }
+  .minus {
+    color: var(--app-danger);
+  }
+  .diff {
+    border-radius: 10px;
+    border: 1px solid var(--app-line);
+    overflow-x: auto;
+    font-size: 0.74rem;
+    line-height: 1.6;
+  }
+  .diff-file {
+    padding: 0.4rem 0.7rem;
+    background: var(--app-bg);
+    border-bottom: 1px solid var(--app-line);
+    color: var(--app-muted);
+  }
+  .dl {
+    display: flex;
+    gap: 0.6rem;
+    padding: 0 0.7rem;
+    background: color-mix(in oklab, var(--app-ok) 10%, transparent);
+    white-space: pre;
+    overflow: hidden;
+  }
+  .dl .g {
+    color: var(--app-ok);
+    font-weight: 700;
+  }
+  .approve {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.85rem;
+  }
+  .approve .who {
+    width: 1.7rem;
+    height: 1.7rem;
+  }
+  .approve :global(svg) {
+    margin-left: auto;
+    color: var(--app-ok);
+  }
+
+  .merge .graph {
+    width: 100%;
+    height: auto;
+  }
+  .graph .ln {
+    fill: none;
+    stroke-width: 4;
+    stroke-linecap: round;
+  }
+  .graph .main {
+    stroke: var(--blue);
+  }
+  .graph .br {
+    stroke: var(--teal);
+    stroke-dasharray: 340;
+    stroke-dashoffset: 340;
+  }
+  .panel:global(.active) .graph .br {
+    animation: draw-br 1.4s var(--ease-out) 0.3s forwards;
+  }
+  @keyframes draw-br {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  .graph .c {
+    stroke: var(--app-surface);
+    stroke-width: 3;
+  }
+  .graph .main-c {
+    fill: var(--blue);
+  }
+  .graph .br-c {
+    fill: var(--teal);
+  }
+  .graph .merge-c {
+    fill: var(--gold);
+    transform-box: fill-box;
+    transform-origin: center;
+    transform: scale(0);
+  }
+  .panel:global(.active) .graph .merge-c {
+    animation: pop-c 0.6s var(--ease-spring) 1.5s forwards;
+  }
+  @keyframes pop-c {
+    to {
+      transform: scale(1);
+    }
+  }
+  .graph .lbl {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    fill: var(--app-muted);
+  }
+
+  .toast {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.55rem 0.8rem;
+    border-radius: 10px;
+    background: color-mix(in oklab, var(--blue) 12%, transparent);
+    color: var(--app-fg);
+    font-weight: 600;
+  }
+  .toast .mono {
+    font-size: 0.85em;
+  }
+  .secret {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.55rem 0.8rem;
+    border-radius: 10px;
+    border: 1px solid var(--app-line);
+  }
+  .secret .dots {
+    margin-left: auto;
+    color: var(--app-muted);
+    letter-spacing: 0.1em;
+  }
+
+  /* Mascots: focused while you work, cool once it's merged */
+  .st-mascot {
+    position: absolute;
+    z-index: 2;
+    width: clamp(110px, 12vw, 160px);
+    right: -1.5rem;
+    bottom: -2rem;
+    opacity: 0;
+    transform: translateY(16px) scale(0.9);
+    transition:
+      opacity 0.4s,
+      transform 0.6s var(--ease-spring);
+    pointer-events: none;
+  }
+  .story:is([data-step="0"], [data-step="1"]) .m-focused,
+  .story[data-step="3"] .m-cool {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* ---- Points ---- */
+  .points {
+    list-style: none;
+    margin: 2.5rem 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem 2.5rem;
+  }
+  .points li {
+    display: grid;
+    gap: 0.35rem;
+    align-content: start;
+    color: var(--ink-2);
+  }
+  .points b {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+  .p-ico {
+    display: grid;
+    place-items: center;
+    width: 2.3rem;
+    height: 2.3rem;
+    margin-bottom: 0.3rem;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--teal), var(--blue));
+    color: #fff;
+  }
+
+  @media (max-width: 960px) {
+    .story {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .steps {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.35rem;
+    }
+    .step {
+      flex-direction: column;
+      align-items: center;
+      padding: 0.6rem 0.3rem;
+      text-align: center;
+    }
+    .step-text span,
+    .step-text .long {
+      display: none;
+    }
+    .step-text .short {
+      display: block;
+      font-size: 0.8rem;
+    }
+    .controls {
+      grid-column: 1 / -1;
+      justify-content: center;
+      padding: 0.2rem 0 0;
+    }
+    .stage {
+      min-height: 400px;
+    }
+    .st-mascot {
+      right: -0.5rem;
+    }
+    .points {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .panel [class*="a"] {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+    .graph .br {
+      stroke-dashoffset: 0;
+    }
+    .graph .merge-c {
+      transform: none;
+    }
+  }
+</style>

@@ -260,6 +260,8 @@ button {
    ------------------------------------------------------------------ */
 .section {
   position: relative;
+  /* Decorations (spinning halos, peeking mascots) never cause sideways scrolling. */
+  overflow-x: clip;
   padding-block: clamp(4rem, 8vw, 6.5rem);
 }
 
