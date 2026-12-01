@@ -1,7 +1,8 @@
 ---
+import { linkAttrs } from "../lib/links";
 import Mascot from "./Mascot.astro";
 import Icon from "./Icon.astro";
-import { site, releasesUrl } from "../site.config";
+import { releasesUrl } from "../site.config";
 import { getRelease, type Platform } from "../lib/release";
 
 const release = await getRelease();
@@ -18,25 +19,11 @@ const platforms: { id: Platform; name: string; icon: "windows" | "apple" | "linu
       <Mascot pose="cool" class="mascot dl-mascot" />
 
       <div class="head">
-        {
-          site.launched ? (
-            <>
-              <h2 class="h2">Get Peafowl</h2>
-              <p class="lede">
-                Version {release.version} · free and open source. It updates itself on Windows, macOS and AppImage, and
-                always asks first.
-              </p>
-            </>
-          ) : (
-            <>
-              <h2 class="h2">Launching soon</h2>
-              <p class="lede">
-                Installers for Windows, macOS and Linux arrive on launch day, together with the source code. Until then,
-                the demos on this page are the best way to look around.
-              </p>
-            </>
-          )
-        }
+        <h2 class="h2">Get Peafowl</h2>
+        <p class="lede">
+          Version {release.version} · free and open source. It updates itself on Windows, macOS and AppImage, and always
+          asks first.
+        </p>
       </div>
 
       <div class="platforms" data-platforms>
@@ -54,24 +41,18 @@ const platforms: { id: Platform; name: string; icon: "windows" | "apple" | "linu
                     <p>{p.req}</p>
                   </div>
                 </div>
-                {site.launched ? (
-                  <a class="btn btn-cta dl" href={primary.url}>
-                    <Icon name="download" />
-                    {primary.label}
-                    {primary.sizeMb && <span class="size">{primary.sizeMb} MB</span>}
-                  </a>
-                ) : (
-                  <span class="btn dl" aria-disabled="true">
-                    {primary.label} · at launch
-                  </span>
-                )}
+                <a class="btn btn-cta dl" href={primary.url} {...linkAttrs(primary.url, { download: primary.url !== releasesUrl })}>
+                  <Icon name="download" />
+                  {primary.label}
+                  {primary.sizeMb && <span class="size">{primary.sizeMb} MB</span>}
+                </a>
                 {rest.length > 0 && (
                   <p class="alt">
                     Also:{" "}
                     {rest.map((r, i) => (
                       <>
                         {i > 0 && " · "}
-                        {site.launched ? <a href={r.url}>{r.label}</a> : <span>{r.label}</span>}
+                        <a href={r.url} {...linkAttrs(r.url, { download: r.url !== releasesUrl })}>{r.label}</a>
                       </>
                     ))}
                   </p>
@@ -83,15 +64,8 @@ const platforms: { id: Platform; name: string; icon: "windows" | "apple" | "linu
       </div>
 
       <p class="foot">
-        You'll also want <a href="https://git-scm.com/downloads" rel="noopener">Git 2.25 or newer</a> for the Git features.
-        {
-          site.launched && (
-            <>
-              {" "}
-              <a href={releasesUrl}>All releases and checksums</a>.
-            </>
-          )
-        }
+        You'll also want <a href="https://git-scm.com/downloads" {...linkAttrs("https://git-scm.com/downloads")}>Git 2.25 or newer</a> for the Git features.
+        <a href={releasesUrl} {...linkAttrs(releasesUrl)}>All releases and checksums</a>.
       </p>
     </div>
   </div>
@@ -197,8 +171,12 @@ const platforms: { id: Platform; name: string; icon: "windows" | "apple" | "linu
   }
   .plat:not(.mine) .btn-cta {
     --btn-bg: var(--surface);
+    --btn-ink: var(--ink);
     --btn-line: var(--line-strong);
     box-shadow: none;
+  }
+  .plat:not(.mine) .btn-cta:hover {
+    --btn-line: var(--gold-deep);
   }
   .size {
     font-weight: 500;

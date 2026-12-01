@@ -53,12 +53,11 @@ async function gh(path: string): Promise<any> {
 let cached: Promise<ReleaseInfo> | undefined;
 
 /**
- * Latest release, looked up once per build. Before launch (private repo) or
- * if GitHub can't be reached, falls back to the version in site.config and
+ * Latest release, looked up once per build. If GitHub can't be reached (or
+ * the repo isn't public yet), falls back to the version in site.config and
  * links to the releases page.
  */
 export function getRelease(): Promise<ReleaseInfo> {
-  if (!site.launched) return Promise.resolve(fallback());
   cached ??= (async () => {
     try {
       const [release, repo] = await Promise.all([gh(`repos/${site.repo}/releases/latest`), gh(`repos/${site.repo}`)]);

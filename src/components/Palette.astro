@@ -1,6 +1,6 @@
 ---
 /** Ctrl/Cmd+K command palette, a nod to the one in the app. */
-import { site } from "../site.config";
+import { site, repoUrl } from "../site.config";
 
 const items = [
   { group: "Go to", label: "Try a request", hint: "Hero demo", action: "goto:#demo" },
@@ -10,14 +10,13 @@ const items = [
   { group: "Go to", label: "Import a cURL command", hint: "Bring your stuff", action: "goto:#import" },
   { group: "Go to", label: "Features", hint: "", action: "goto:#features" },
   { group: "Go to", label: "Guided tour", hint: "Sample workspace", action: "goto:#tour" },
-  { group: "Go to", label: "Download", hint: site.launched ? "Windows · macOS · Linux" : "Launching soon", action: "goto:#download" },
+  { group: "Go to", label: "Download", hint: "Windows · macOS · Linux", action: "goto:#download" },
   { group: "Go to", label: "Open source", hint: "MIT", action: "goto:#open-source" },
   { group: "Theme", label: "Light theme", hint: "", action: "theme:light" },
   { group: "Theme", label: "Dark theme", hint: "", action: "theme:dark" },
   { group: "Theme", label: "Match system theme", hint: "", action: "theme:system" },
-  ...(site.launched
-    ? [{ group: "Actions", label: "Copy sample workspace URL", hint: "", action: `copy:${site.sampleWorkspace}` }]
-    : []),
+  { group: "Actions", label: "Open Peafowl on GitHub", hint: "New tab", action: `open:${repoUrl}` },
+  { group: "Actions", label: "Copy sample workspace URL", hint: "", action: `copy:${site.sampleWorkspace}` },
   { group: "Actions", label: "Back to top", hint: "", action: "goto:#main" },
 ];
 ---
@@ -109,6 +108,7 @@ const items = [
       target?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
       if (arg === "#demo") setTimeout(() => document.querySelector<HTMLElement>("[data-send]")?.focus({ preventScroll: true }), 500);
     } else if (kind === "theme") applyTheme(arg as ThemePref);
+    else if (kind === "open") window.open(arg, "_blank", "noopener");
     else if (kind === "copy") {
       try {
         await navigator.clipboard.writeText(arg);

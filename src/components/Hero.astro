@@ -15,15 +15,7 @@ const release = await getRelease();
   <div class="container hero-copy">
     <p class="pill load" style="--d: 100ms">
       <span class="dot"></span>
-      {
-        site.launched ? (
-          <span>
-            Open source · v{release.version} out now
-          </span>
-        ) : (
-          <span>Launching soon · open source, MIT</span>
-        )
-      }
+      <span>Open source · v{release.version} out now</span>
     </p>
 
     <h1 class="load" style="--d: 220ms">
@@ -36,19 +28,10 @@ const release = await getRelease();
     </p>
 
     <div class="cta load" style="--d: 480ms">
-      {
-        site.launched ? (
-          <a class="btn btn-cta" href="#download" data-hero-download>
-            <Icon name="download" />
-            <span data-os-label>Download Peafowl</span>
-          </a>
-        ) : (
-          <a class="btn btn-cta" href="#demo">
-            <Icon name="play" />
-            Send a request below
-          </a>
-        )
-      }
+      <a class="btn btn-cta" href="#download" data-hero-download>
+        <Icon name="download" />
+        <span data-os-label>Download Peafowl</span>
+      </a>
       <a class="btn btn-ghost" href="#files">
         See how it works
         <Icon name="arrow-down" />
@@ -58,7 +41,7 @@ const release = await getRelease();
     <ul class="facts load" style="--d: 600ms">
       <li>Free & MIT licensed</li>
       <li>Windows · macOS · Linux</li>
-      <li>~{site.installerSizeMb} MB installer</li>
+      <li>~{site.installerSizeMb} MB on Windows</li>
     </ul>
   </div>
 

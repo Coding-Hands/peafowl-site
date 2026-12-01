@@ -1,4 +1,5 @@
 ---
+import { linkAttrs } from "../lib/links";
 import { site, repoUrl, docsUrl, fileUrl } from "../site.config";
 
 const cols = [
@@ -11,28 +12,24 @@ const cols = [
       { href: "/#download", label: "Download" },
     ],
   },
-  ...(site.launched
-    ? [
-        {
-          title: "Docs",
-          links: [
-            { href: docsUrl, label: "Documentation" },
-            { href: fileUrl("docs/workspace-format.md"), label: "Workspace format" },
-            { href: fileUrl("docs/scripting.md"), label: "Scripting API" },
-            { href: fileUrl("CHANGELOG.md"), label: "Changelog" },
-          ],
-        },
-        {
-          title: "Project",
-          links: [
-            { href: repoUrl, label: "GitHub" },
-            { href: fileUrl("CONTRIBUTING.md"), label: "Contributing" },
-            { href: fileUrl("SECURITY.md"), label: "Security" },
-            { href: fileUrl("LICENSE"), label: "MIT License" },
-          ],
-        },
-      ]
-    : []),
+    {
+      title: "Docs",
+      links: [
+        { href: docsUrl, label: "Documentation" },
+        { href: fileUrl("docs/workspace-format.md"), label: "Workspace format" },
+        { href: fileUrl("docs/scripting.md"), label: "Scripting API" },
+        { href: fileUrl("CHANGELOG.md"), label: "Changelog" },
+      ],
+    },
+    {
+      title: "Project",
+      links: [
+        { href: repoUrl, label: "GitHub" },
+        { href: fileUrl("CONTRIBUTING.md"), label: "Contributing" },
+        { href: fileUrl("SECURITY.md"), label: "Security" },
+        { href: fileUrl("LICENSE"), label: "MIT License" },
+      ],
+    },
 ];
 ---
 
@@ -52,7 +49,7 @@ const cols = [
           <ul>
             {c.links.map((l) => (
               <li>
-                <a href={l.href}>{l.label}</a>
+                <a href={l.href} {...linkAttrs(l.href)}>{l.label}</a>
               </li>
             ))}
           </ul>

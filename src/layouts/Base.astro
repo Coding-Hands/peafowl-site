@@ -24,7 +24,7 @@ const jsonLd = {
   license: "https://opensource.org/licenses/MIT",
   url: site.url,
   image: ogImage,
-  ...(site.launched ? { codeRepository: repoUrl } : {}),
+  codeRepository: repoUrl,
 };
 ---
 

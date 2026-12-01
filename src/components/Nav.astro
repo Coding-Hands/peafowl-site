@@ -1,11 +1,16 @@
 ---
+import { linkAttrs } from "../lib/links";
 import Icon from "./Icon.astro";
 import { site, repoUrl, docsUrl } from "../site.config";
+import { getRelease } from "../lib/release";
+import { formatStars } from "../lib/stars";
+
+const { stars } = await getRelease();
 
 const links = [
   { href: "#files", label: "How it works" },
   { href: "#features", label: "Features" },
-  ...(site.launched ? [{ href: docsUrl, label: "Docs" }] : []),
+  { href: docsUrl, label: "Docs" },
   { href: "#download", label: "Download" },
 ];
 ---
@@ -19,7 +24,7 @@ const links = [
 
     <nav aria-label="Main">
       <ul class="links">
-        {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+        {links.map((l) => <li><a href={l.href} {...linkAttrs(l.href)}>{l.label}</a></li>)}
       </ul>
     </nav>
 
@@ -34,16 +39,21 @@ const links = [
         <span class="theme-ico light"><Icon name="sun" size={18} /></span>
         <span class="theme-ico dark"><Icon name="moon" size={18} /></span>
       </button>
-      {
-        site.launched && (
-          <a class="icon-btn" href={repoUrl} aria-label="Peafowl on GitHub">
-            <Icon name="github" size={18} />
-          </a>
-        )
-      }
-      <a class="btn btn-cta btn-sm" href={site.launched ? "#download" : "#demo"}>
-        {site.launched ? "Download" : "Try the demo"}
+      <a
+        class="gh"
+        href={repoUrl}
+        {...linkAttrs(repoUrl)}
+        data-gh
+        data-repo={site.repo}
+        aria-label={stars === undefined ? "Peafowl on GitHub" : `Peafowl on GitHub, ${stars} stars`}
+      >
+        <Icon name="github" size={18} />
+        <span class="gh-stars" hidden={stars === undefined} data-gh-stars>
+          <Icon name="star" size={13} />
+          <span data-gh-count>{stars === undefined ? "" : formatStars(stars)}</span>
+        </span>
       </a>
+      <a class="btn btn-cta btn-sm" href="#download">Download</a>
     </div>
   </div>
 </header>
@@ -64,6 +74,26 @@ const links = [
   };
   document.addEventListener("themechange", label);
   label();
+</script>
+
+<script>
+  import { loadStars, formatStars } from "../lib/stars";
+
+  const gh = document.querySelector<HTMLAnchorElement>("[data-gh]")!;
+  loadStars(gh.dataset.repo!).then((count) => {
+    if (count === null) return; // private, unreachable or rate-limited: keep what the build rendered
+    const wrap = gh.querySelector<HTMLElement>("[data-gh-stars]")!;
+    gh.querySelector("[data-gh-count]")!.textContent = formatStars(count);
+    gh.setAttribute("aria-label", `Peafowl on GitHub, ${count} stars`);
+    document.querySelectorAll<HTMLElement>("[data-stars]").forEach((el) => {
+      el.textContent = formatStars(count);
+      el.hidden = false;
+    });
+    if (wrap.hidden) {
+      wrap.hidden = false;
+      wrap.classList.add("appear");
+    }
+  });
 </script>
 
 <style>
@@ -153,6 +183,48 @@ const links = [
   }
   .search {
     padding: 0 0.5rem 0 0.8rem;
+  }
+  .gh {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: 2.4rem;
+    padding: 0 0.8rem;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 0.88rem;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    transition: border-color 0.2s, transform 0.25s var(--ease-spring);
+  }
+  .gh:hover {
+    border-color: var(--line-strong);
+    transform: translateY(-1px);
+  }
+  .gh-stars:global(.appear) {
+    animation: gh-in 0.5s var(--ease-spring);
+  }
+  @keyframes gh-in {
+    from {
+      opacity: 0;
+      transform: scale(0.85);
+    }
+  }
+  .gh-stars {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding-left: 0.5rem;
+    border-left: 1px solid var(--line);
+  }
+  .gh-stars[hidden] {
+    display: none;
+  }
+  .gh-stars :global(svg) {
+    color: var(--gold-deep);
   }
   .search-label {
     font-size: 0.9rem;

@@ -1,9 +1,11 @@
 ---
+import { linkAttrs } from "../lib/links";
 import Mascot from "./Mascot.astro";
 import Ocellus from "./Ocellus.astro";
 import Icon from "./Icon.astro";
-import { site, repoUrl, fileUrl } from "../site.config";
+import { repoUrl, fileUrl } from "../site.config";
 import { getRelease } from "../lib/release";
+import { formatStars } from "../lib/stars";
 
 const release = await getRelease();
 const promises = [
@@ -20,11 +22,7 @@ const promises = [
         <p class="eyebrow"><Ocellus /> Open source</p>
         <h2 class="h2">Built in the open, <em>MIT licensed</em>.</h2>
         <p class="lede">
-          {
-            site.launched
-              ? "Read the code, file an issue, send a pull request. Bug reports, ideas and fixes are all welcome."
-              : "The source goes public on launch day. After that you can read the code, file issues and send pull requests."
-          }
+          Read the code, file an issue, send a pull request. Bug reports, ideas and fixes are all welcome.
         </p>
       </div>
 
@@ -42,24 +40,22 @@ const promises = [
         }
       </ul>
 
-      {
-        site.launched && (
-          <div class="links reveal" style="--d: 160ms">
-            <a class="btn" href={repoUrl}>
-              <Icon name="github" />
-              Star on GitHub
-              {release.stars !== undefined && <span class="stars">{release.stars.toLocaleString("en")}</span>}
-            </a>
-            <a class="btn btn-ghost" href={fileUrl("CONTRIBUTING.md")}>
-              Contributing guide
-            </a>
-            <a class="btn btn-ghost" href={fileUrl("SECURITY.md")}>
-              <Icon name="shield" />
-              Security
-            </a>
-          </div>
-        )
-      }
+      <div class="links reveal" style="--d: 160ms">
+        <a class="btn" href={repoUrl} {...linkAttrs(repoUrl)}>
+          <Icon name="github" />
+          Star on GitHub
+          <span class="stars" hidden={release.stars === undefined} data-stars>
+            {release.stars === undefined ? "" : formatStars(release.stars)}
+          </span>
+        </a>
+        <a class="btn btn-ghost" href={fileUrl("CONTRIBUTING.md")} {...linkAttrs(fileUrl("CONTRIBUTING.md"))}>
+          Contributing guide
+        </a>
+        <a class="btn btn-ghost" href={fileUrl("SECURITY.md")} {...linkAttrs(fileUrl("SECURITY.md"))}>
+          <Icon name="shield" />
+          Security
+        </a>
+      </div>
     </div>
 
     <div class="art reveal" style="--d: 120ms">

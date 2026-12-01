@@ -3,8 +3,9 @@
 The landing page for [Peafowl](https://github.com/Coding-Hands/Peafowl), the
 open-source, local-first API client that keeps your collections in Git.
 
-A static [Astro](https://astro.build/) site with no client framework, no
-analytics and no third-party requests. Fonts are self-hosted.
+A static [Astro](https://astro.build/) site with no client framework and no
+analytics. Fonts are self-hosted; the only outside request is the GitHub
+API call for the star count.
 
 ## Develop
 
@@ -17,32 +18,30 @@ pnpm build      # type-check, then build to dist/
 pnpm preview    # serve dist/
 ```
 
-## Pre-launch and launch mode
+## Release data and GitHub stars
 
-The Peafowl repository is private until launch, so the site has two modes,
-switched by one environment variable:
+- **Version and download links** come from the latest GitHub release,
+  looked up once at build time. If GitHub can't be reached, or the repo
+  isn't public yet, the build still succeeds: it shows `fallbackVersion`
+  from [`src/site.config.ts`](src/site.config.ts) and links to the releases
+  page instead of the installer files.
+- **Star count** (header and open-source section) is rendered at build time
+  and refreshed in the visitor's browser from the GitHub API, cached for an
+  hour per visitor. Until the repo is public, the GitHub button shows
+  without a count.
 
-| | `PEAFOWL_LAUNCHED` unset or `false` | `PEAFOWL_LAUNCHED=true` |
-| --- | --- | --- |
-| Hero and nav button | "Send a request below" / "Try the demo" | "Download for {your OS}" |
-| Download section | "Launching soon", installer types shown, buttons disabled | Direct links to the latest release's installers, with sizes |
-| Version | `fallbackVersion` in `src/site.config.ts` | Latest GitHub release, looked up at build time |
-| GitHub links, docs, stars | Hidden | Shown |
-| Sample workspace clone URL | "At launch" | Copy button |
-
-Everything that changes at launch lives in [`src/site.config.ts`](src/site.config.ts).
+`GITHUB_TOKEN` is optional: set it if builds hit GitHub's anonymous rate
+limit. A fine-grained token with no extra permissions is enough.
 
 ### Launch-day checklist
 
-1. Make `Coding-Hands/Peafowl` (and `Coding-Hands/sample-workspace`) public.
-2. Publish the release on GitHub (the release workflow leaves it as a draft).
-3. In the hosting dashboard, set `PEAFOWL_LAUNCHED=true` and redeploy.
-4. Check the download buttons point at real installer files.
+The site and the repo go public together:
 
-`GITHUB_TOKEN` is optional: set it if builds hit GitHub's anonymous rate
-limit. A fine-grained token with no extra permissions is enough for a public
-repo. If the lookup fails, the build still succeeds and links to the
-releases page instead.
+1. Make `Coding-Hands/Peafowl` and `Coding-Hands/sample-workspace` public.
+2. Publish the release on GitHub (the release workflow leaves it as a draft).
+3. Deploy the site, or rebuild it if it was already deployed, so the
+   download buttons link straight to the installer files.
+4. Check that the download buttons and the star count work.
 
 ## Deploy (Cloudflare Pages)
 
@@ -52,7 +51,7 @@ is built and hosted by Cloudflare Pages (Netlify works the same way).
 - **Framework preset:** Astro
 - **Build command:** `pnpm build`
 - **Output directory:** `dist`
-- **Environment variables:** `PEAFOWL_LAUNCHED`, optionally `GITHUB_TOKEN`
+- **Environment variables:** optionally `GITHUB_TOKEN`
 - **Node version:** from `.node-version`
 
 `public/_headers` sets security headers and long-lived caching for hashed
@@ -92,9 +91,10 @@ jobs:
 
 ```text
 src/
-├── site.config.ts          # launch flag, repo, version fallback, URLs
+├── site.config.ts          # repo, URLs, version fallback
 ├── lib/
 │   ├── release.ts          # build-time GitHub release lookup
+│   ├── stars.ts            # GitHub star count (browser, cached)
 │   ├── highlight.ts        # tiny JSON highlighter for the demos
 │   └── curl.ts             # cURL parser for the import demo
 ├── components/             # one file per section, each with its own script

@@ -519,3 +519,22 @@ button {
 :where(.grid, .board, .paste, .night, .demo-body) > * {
   min-width: 0;
 }
+
+/* Links that open in a new tab: a small ↗ on text links, and a spoken
+   hint everywhere (the "/ text" part is the screen-reader alternative). */
+a[target="_blank"]::after {
+  content: "\2197";
+  content: "\2197" / ", opens in a new tab";
+  display: inline-block;
+  margin-left: 0.15em;
+  font-size: 0.8em;
+  line-height: 1;
+  text-decoration: none;
+  opacity: 0.7;
+}
+a[target="_blank"]:is(.btn, .gh)::after {
+  content: "";
+  content: "" / ", opens in a new tab";
+  position: absolute;
+  margin: 0;
+}
