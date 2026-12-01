@@ -1,4 +1,5 @@
 ---
+import { path } from "../lib/paths";
 import { linkAttrs } from "../lib/links";
 import Icon from "./Icon.astro";
 import { site, repoUrl, docsUrl } from "../site.config";
@@ -17,8 +18,8 @@ const links = [
 
 <header class="nav" data-nav>
   <div class="container nav-inner">
-    <a class="brand" href="/" aria-label="Peafowl home">
-      <img src="/favicon.svg" alt="" width="34" height="34" />
+    <a class="brand" href={path("/")} aria-label="Peafowl home">
+      <img src={path("/favicon.svg")} alt="" width="34" height="34" />
       <span>Peafowl</span>
     </a>
 

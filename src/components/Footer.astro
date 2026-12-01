@@ -1,4 +1,5 @@
 ---
+import { path } from "../lib/paths";
 import { linkAttrs } from "../lib/links";
 import { site, repoUrl, docsUrl, fileUrl } from "../site.config";
 
@@ -6,10 +7,10 @@ const cols = [
   {
     title: "Product",
     links: [
-      { href: "/#files", label: "How it works" },
-      { href: "/#features", label: "Features" },
-      { href: "/#tour", label: "Guided tour" },
-      { href: "/#download", label: "Download" },
+      { href: path("/#files"), label: "How it works" },
+      { href: path("/#features"), label: "Features" },
+      { href: path("/#tour"), label: "Guided tour" },
+      { href: path("/#download"), label: "Download" },
     ],
   },
     {
@@ -36,8 +37,8 @@ const cols = [
 <footer class="footer">
   <div class="container inner">
     <div class="brand">
-      <a href="/" class="logo">
-        <img src="/favicon.svg" alt="" width="36" height="36" />
+      <a href={path("/")} class="logo">
+        <img src={path("/favicon.svg")} alt="" width="36" height="36" />
         Peafowl
       </a>
       <p>{site.tagline}<br />An open-source, local-first API client.</p>

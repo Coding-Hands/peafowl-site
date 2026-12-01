@@ -1,7 +1,8 @@
 /** Site-wide settings: product name, URLs and the release fallback. */
 export const site = {
   name: "Peafowl",
-  url: "https://peafowl.dev",
+  /** Where the site is served; set by astro.config (SITE_URL + BASE_PATH). */
+  url: new URL(import.meta.env.BASE_URL, import.meta.env.SITE).href,
   tagline: "Your API collections, in Git.",
   description:
     "Peafowl is an open-source, local-first API client. Requests, collections and environments are plain JSON files you share through Git. No account, no cloud, no subscription.",

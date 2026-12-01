@@ -1,4 +1,5 @@
 ---
+import { path, absolute } from "../lib/paths";
 import "../styles/global.css";
 import { site, repoUrl } from "../site.config";
 
@@ -10,8 +11,8 @@ interface Props {
 
 const { title, description = site.description, noindex = false } = Astro.props;
 const fullTitle = title ? `${title} · ${site.name}` : `${site.name}: ${site.tagline.replace(/\.$/, "")}`;
-const canonical = new URL(Astro.url.pathname, site.url).href;
-const ogImage = new URL("/og.png", site.url).href;
+const canonical = new URL(Astro.url.pathname, import.meta.env.SITE).href;
+const ogImage = absolute("/og.png");
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -35,8 +36,14 @@ const jsonLd = {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    <!-- GitHub Pages can't send response headers, so the content security policy lives here. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' https://api.github.com; base-uri 'self'; form-action 'self'"
+    />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href={path("/favicon.svg")} type="image/svg+xml" />
     <meta name="theme-color" content="#f7f6fb" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#090e22" media="(prefers-color-scheme: dark)" />
 
