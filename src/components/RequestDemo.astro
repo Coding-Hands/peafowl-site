@@ -6,6 +6,7 @@ import Mascot from "./Mascot.astro";
  */
 import Icon from "./Icon.astro";
 import { highlightJson } from "../lib/highlight";
+import { path } from "../lib/paths";
 
 const body = `{
   "name": "Wireless Headphones",
@@ -21,11 +22,35 @@ const body = `{
   <span class="spark s3" aria-hidden="true"></span>
 
   <div class="window demo" role="region" aria-label="Interactive request demo">
-    <div class="window-bar">
-      <span class="window-dots"><i></i><i></i><i></i></span>
-      <span class="wb-item"><Icon name="folder" size={14} /> Store API</span>
-      <span class="wb-item"><Icon name="branch" size={14} /> main</span>
-      <span class="wb-env">Development</span>
+    {/* Mirrors the app's title bar (Peafowl/src/components/TopBar.tsx). Windows
+        caption buttons by default; Mac visitors get traffic lights, as the app does. */}
+    <div class="window-bar app-bar" aria-hidden="true" data-app-bar>
+      <span class="ab-side ab-left">
+        <span class="window-dots ab-lights"><i></i><i></i><i></i></span>
+        <img class="ab-mark" src={path("/favicon.svg")} alt="" width="18" height="18" />
+        <span class="ab-stage">Beta</span>
+        <span class="ab-ws"><Icon name="folder" size={14} /><b>Store API</b><Icon name="chevron-down" size={12} /></span>
+        <span class="ab-btn ab-reload"><Icon name="refresh" size={13} /></span>
+      </span>
+      <span class="ab-search">
+        <Icon name="search" size={13} />
+        <span class="ab-search-text">Search requests and commands</span>
+        <kbd><span data-mod>Ctrl</span>+K</kbd>
+      </span>
+      <span class="ab-side ab-right">
+        <span class="ab-branch"><Icon name="branch" size={13} />main</span>
+        <span class="ab-avatar">AM</span>
+        <span class="ab-env">
+          <Icon name="sliders" size={13} />
+          <span class="ab-select">Development<Icon name="chevron-down" size={12} /></span>
+        </span>
+        <span class="ab-btn ab-settings"><Icon name="settings" size={15} /></span>
+        <span class="ab-controls">
+          <svg viewBox="0 0 10 10"><path d="M0 5.5h10" /></svg>
+          <svg viewBox="0 0 10 10"><rect x="0.5" y="0.5" width="9" height="9" rx="1" /></svg>
+          <svg viewBox="0 0 10 10"><path d="M0.5 0.5l9 9M9.5 0.5l-9 9" /></svg>
+        </span>
+      </span>
     </div>
 
     <div class="demo-body">
@@ -50,7 +75,7 @@ const body = `{
           <span class="method post m-chip">POST</span>
           <div class="url mono"><span class="var">{"{{baseUrl}}"}</span>/products</div>
           <button class="send" type="button" data-send>
-            <Icon name="play" size={14} />
+            <Icon name="send" size={14} />
             <span>Send</span>
           </button>
         </div>
@@ -58,7 +83,8 @@ const body = `{
 
         <div class="tabs" aria-hidden="true">
           <span>Params</span><span>Headers</span><span>Auth</span>
-          <span class="on">Body <i>JSON</i></span><span>Scripts</span><span class="hide-sm">Docs</span>
+          <span class="on">Body <i>JSON</i></span><span>Vars</span><span>Scripts</span>
+          <span class="hide-sm">Docs</span><span class="hide-sm">Settings</span>
         </div>
 
         <div class="editor">
@@ -103,6 +129,11 @@ const body = `{
   const size = stage.querySelector<HTMLElement>("[data-size]")!;
   const resBody = stage.querySelector<HTMLElement>("[data-res-body]")!;
   const live = stage.querySelector<HTMLElement>("[data-live]")!;
+
+  // On macOS the app has no caption buttons or logo: traffic lights sit at the left.
+  if (/Mac|iPhone|iPad/.test(navigator.platform)) {
+    stage.querySelector("[data-app-bar]")!.classList.add("mac");
+  }
 
   const sync = () => {
     hl.innerHTML = highlightJson(ta.value) + "\n";
@@ -262,23 +293,159 @@ const body = `{
     position: relative;
     text-align: left;
   }
-  .wb-item {
+  /* Title bar. The sides share the leftover width so the search box stays
+     centred while it fits; the right side never shrinks below its contents. */
+  .app-bar {
+    height: 2.75rem;
+    gap: 0.6rem;
+    padding: 0;
+    background: var(--app-surface);
+  }
+  .ab-side {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    flex: 1 1 0;
+    height: 100%;
+    min-width: 0;
+  }
+  .ab-left {
+    padding-left: 0.75rem;
+  }
+  .ab-right {
+    min-width: max-content;
+    justify-content: flex-end;
+  }
+  .ab-lights {
+    display: none;
+    margin-right: 0.6rem;
+  }
+  .ab-mark {
+    flex-shrink: 0;
+    margin-right: 0.15rem;
+  }
+  .ab-stage {
+    flex-shrink: 0;
+    padding: 0 0.4rem;
+    border: 1px solid color-mix(in oklab, var(--app-accent) 40%, transparent);
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--app-accent) 10%, transparent);
+    color: var(--app-accent);
+    font-size: 0.6rem;
+    font-weight: 650;
+    letter-spacing: 0.05em;
+    line-height: 1rem;
+    text-transform: uppercase;
+  }
+  .ab-ws {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
+    min-width: 0;
+    padding: 0 0.4rem;
+    white-space: nowrap;
+  }
+  .ab-ws b {
     color: var(--app-fg);
     font-weight: 550;
   }
-  .wb-item + .wb-item {
-    color: var(--app-muted);
+  .ab-btn {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 1.75rem;
+    height: 1.75rem;
   }
-  .wb-env {
-    margin-left: auto;
-    padding: 0.15rem 0.6rem;
+  .ab-search {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex: 0 1 22rem;
+    min-width: 10rem;
+    height: 2rem;
+    padding: 0 0.3rem 0 0.75rem;
+    border: 1px solid var(--app-line);
+    border-radius: 8px;
+    background: var(--app-bg);
+  }
+  .ab-search-text {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ab-search kbd {
+    background: var(--app-surface);
+    border-color: var(--app-line);
+    color: var(--app-muted);
+    font-size: 0.68rem;
+  }
+  .ab-branch {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0 0.4rem;
+  }
+  .ab-avatar {
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin: 0 0.2rem;
+    border-radius: 50%;
+    background: color-mix(in oklab, var(--app-accent) 15%, transparent);
+    color: var(--app-accent);
+    font-size: 0.6rem;
+    font-weight: 650;
+  }
+  .ab-env {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .ab-select {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    height: 2rem;
+    padding: 0 0.45rem;
     border: 1px solid var(--app-line);
     border-radius: 6px;
-    background: var(--app-surface);
+    background: var(--app-bg);
     color: var(--app-fg);
+  }
+  .ab-settings {
+    width: 2rem;
+    height: 2rem;
+  }
+  .ab-controls {
+    display: flex;
+    align-self: stretch;
+    margin-left: 0.25rem;
+  }
+  .ab-controls svg {
+    box-sizing: content-box;
+    width: 10px;
+    height: 10px;
+    padding: 0 18px;
+    align-self: center;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1;
+    color: color-mix(in oklab, var(--app-fg) 80%, transparent);
+  }
+  /* macOS: traffic lights at the left, no logo or caption buttons. */
+  .app-bar:global(.mac) .ab-lights {
+    display: flex;
+  }
+  .app-bar:global(.mac) .ab-mark,
+  .app-bar:global(.mac) .ab-controls {
+    display: none;
+  }
+  .app-bar:global(.mac) .ab-right {
+    padding-right: 0.5rem;
   }
 
   .demo-body {
@@ -567,14 +734,26 @@ const body = `{
     color: var(--muted);
   }
 
+  @media (max-width: 900px) {
+    .ab-search,
+    .ab-reload,
+    .ab-avatar {
+      display: none;
+    }
+  }
   @media (max-width: 760px) {
     .demo-body {
       grid-template-columns: 1fr;
     }
     .tree,
     .hide-sm,
-    .wb-item + .wb-item {
+    .ab-branch,
+    .ab-env > :global(svg),
+    .ab-settings {
       display: none;
+    }
+    .ab-controls svg {
+      padding: 0 13px;
     }
     .tabs {
       gap: 0.9rem;
@@ -582,6 +761,11 @@ const body = `{
     }
     .demo-mascot {
       right: -2%;
+    }
+  }
+  @media (max-width: 480px) {
+    .ab-env {
+      display: none;
     }
   }
 </style>
