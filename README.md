@@ -3,9 +3,9 @@
 The landing page for [Peafowl](https://github.com/Coding-Hands/Peafowl), the
 open-source, local-first API client that keeps your collections in Git.
 
-A static [Astro](https://astro.build/) site with no client framework and no
-analytics. Fonts are self-hosted; the only outside request is the GitHub
-API call for the star count.
+A static [Astro](https://astro.build/) site with no client framework. Fonts
+are self-hosted; the only outside requests are the GitHub API call for the
+star count and, when enabled, Microsoft Clarity.
 
 ## Develop
 
@@ -42,6 +42,20 @@ The site and the repo go public together:
 3. Run the **Deploy to GitHub Pages** workflow (or push to `main`) so the
    download buttons link straight to the installer files.
 4. Check that the download buttons and the star count work.
+
+## Analytics (Microsoft Clarity)
+
+Set `clarityId` in [`src/site.config.ts`](src/site.config.ts) to the project
+ID from the Clarity dashboard. Leave it empty to turn Clarity off. It only
+loads in production builds, so `pnpm dev` is never recorded.
+
+- The ID also controls the Clarity hosts in the content security policy and
+  the footer's disclosure line, so they can't drift apart.
+- Clarity sets cookies without a banner. For visitors in the EEA, UK and
+  Switzerland it runs without cookies, because the site sends no consent
+  signal.
+- Demos that repeat what visitors type carry `data-clarity-mask="True"`.
+  Give any new demo that does so the same attribute.
 
 ## Deploy (GitHub Pages)
 
@@ -116,4 +130,4 @@ src/
 └── pages/                  # index, 404, robots.txt, sitemap.xml
 ```
 
-Every demo runs entirely in the browser. Nothing is sent anywhere.
+Every demo runs entirely in the browser; no request is sent.

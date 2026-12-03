@@ -87,13 +87,13 @@ const body = `{
           <span class="hide-sm">Docs</span><span class="hide-sm">Settings</span>
         </div>
 
-        <div class="editor">
+        <div class="editor" data-clarity-mask="True">
           <label class="sr-only" for="demo-body">Request body (JSON). Edit it, then press Send.</label>
           <pre class="hl mono" aria-hidden="true"><code data-hl set:html={highlightJson(body) + "\n"} /></pre>
           <textarea id="demo-body" class="mono" spellcheck="false" autocomplete="off" autocapitalize="off" data-body>{body}</textarea>
         </div>
 
-        <div class="response" data-response>
+        <div class="response" data-response data-clarity-mask="True">
           <div class="progress" data-progress></div>
           <div class="res-empty" data-empty>
             <span>Edit the body if you like, then hit <b>Send</b></span>
@@ -111,7 +111,7 @@ const body = `{
       </div>
     </div>
   </div>
-  <p class="demo-note">Simulated in your browser. Nothing is sent anywhere.</p>
+  <p class="demo-note">Simulated in your browser. No request is sent.</p>
 </div>
 
 <script>

@@ -14,6 +14,15 @@ export const site = {
   installerSizeMb: 5,
 } as const;
 
+/**
+ * Microsoft Clarity project ID (the code in the dashboard's tracking snippet).
+ * It's public: it ends up in the page. Empty turns Clarity off.
+ */
+export const clarityId: string = "zn7adtpq19";
+
+/** Production builds only, so local development isn't recorded. */
+export const clarityEnabled = import.meta.env.PROD && clarityId !== "";
+
 export const repoUrl = `https://github.com/${site.repo}`;
 export const releasesUrl = `${repoUrl}/releases/latest`;
 export const docsUrl = `${repoUrl}/tree/main/docs`;

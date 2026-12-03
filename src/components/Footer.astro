@@ -1,7 +1,7 @@
 ---
 import { path } from "../lib/paths";
 import { linkAttrs } from "../lib/links";
-import { site, repoUrl, docsUrl, fileUrl } from "../site.config";
+import { site, repoUrl, docsUrl, fileUrl, clarityEnabled } from "../site.config";
 
 const cols = [
   {
@@ -61,7 +61,16 @@ const cols = [
   </div>
   <div class="container legal">
     <span>© {new Date().getFullYear()} Peafowl contributors · MIT License</span>
-    <span>No cookies, no analytics, no trackers on this site either.</span>
+    {
+      clarityEnabled ? (
+        <span>
+          This site uses cookies and <a href="https://www.microsoft.com/privacy/privacystatement" target="_blank" rel="noopener">Microsoft Clarity</a> to
+          see how it's used. The app has no telemetry.
+        </span>
+      ) : (
+        <span>No cookies, no analytics, no trackers on this site either.</span>
+      )
+    }
   </div>
 </footer>
 

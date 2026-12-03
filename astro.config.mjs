@@ -7,6 +7,5 @@ import { defineConfig } from "astro/config";
 export default defineConfig({
   site: process.env.SITE_URL || "https://peafowl.dev",
   base: process.env.BASE_PATH || "/",
-  // Zero telemetry, to match the app.
   devToolbar: { enabled: false },
 });
