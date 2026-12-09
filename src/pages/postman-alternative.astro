@@ -1,0 +1,254 @@
+---
+import Base from "../layouts/Base.astro";
+import Nav from "../components/Nav.astro";
+import Download from "../components/Download.astro";
+import Footer from "../components/Footer.astro";
+import Palette from "../components/Palette.astro";
+import Mascot from "../components/Mascot.astro";
+import Ocellus from "../components/Ocellus.astro";
+import Icon from "../components/Icon.astro";
+import { path } from "../lib/paths";
+import { linkAttrs } from "../lib/links";
+import { fileUrl } from "../site.config";
+import "../styles/compare.css";
+
+const migrationGuide = fileUrl("docs/migrating-from-postman.md");
+const importDocs = fileUrl("docs/import-export.md");
+const scriptingDocs = fileUrl("docs/scripting.md#postman-compatibility");
+
+const reasons = [
+  {
+    title: "No account, no cloud",
+    body: "Open the app and send a request. There's no sign-in, no workspace on someone else's server and no telemetry. The only automatic network call is the update check, and you can turn it off.",
+  },
+  {
+    title: "Collections live in Git",
+    body: "Every request, folder and environment is a plain JSON file in your repository. Teammates review changes in pull requests, and the history is your Git log.",
+  },
+  {
+    title: "Secrets stay on your machine",
+    body: "Secret values go to the OS credential store, not the workspace. A scan runs before every commit, so a token pasted in the wrong place doesn't reach the repo.",
+  },
+  {
+    title: "Your scripts come along",
+    body: "A pm object covers the commonly used part of Postman's script API: pm.test, pm.expect, variables, pm.response and pm.request. Most existing tests run as they are.",
+  },
+];
+
+const carries = [
+  ["Collections and nested folders", "Folders keep their order"],
+  ["Method, URL, headers, query and path variables", "Disabled headers stay disabled"],
+  ["Every body type", "Raw JSON, XML and text, URL-encoded, form-data and binary files"],
+  ["Auth", "Basic, Bearer, API key and OAuth 2.0 (client credentials, authorization code with or without PKCE)"],
+  ["Collection and folder variables", "Become variables at the same level"],
+  ["Pre-request and test scripts", "Become pre-request and post-response scripts"],
+  ["Saved examples", "Imported with the request and the response"],
+  ["Environments and globals", "Secret values go to the OS credential store"],
+];
+
+const gaps = [
+  "Dynamic variables such as {{$guid}} and {{$timestamp}}.",
+  "pm.sendRequest, pm.cookies, pm.visualizer and setNextRequest. They fail with an error instead of being silently skipped.",
+  "Collection- and folder-level scripts are kept in the file but not run.",
+  "Digest, AWS Signature, NTLM and OAuth 1.0 auth, and the OAuth 2.0 password and implicit grants.",
+  "Collection v1 files. Re-export them from Postman as v2.1 first.",
+];
+
+const faq = [
+  {
+    q: "Can I import my Postman collections?",
+    a: "Yes. Peafowl imports Postman Collection v2.0 and v2.1 files, plus environment and globals files. Every import shows a preview and a report of anything that couldn't be carried over. Collection v1 files need to be re-exported from Postman as v2.1.",
+  },
+  {
+    q: "Will my Postman test scripts still run?",
+    a: "Most will. Scripts run in a sandbox with a pm object that covers pm.test, pm.expect, the variable scopes, pm.iterationData, pm.response, pm.request and pm.info. Calls it can't support, such as pm.sendRequest, are listed in the import report and raise an error rather than being silently skipped. Imported scripts only run in a workspace you've marked as trusted.",
+  },
+  {
+    q: "Do I need an account?",
+    a: "No. There's no sign-in and no Peafowl cloud. Your workspace is a folder on your disk, and you share it through any Git host you already use.",
+  },
+  {
+    q: "Is it free for teams?",
+    a: "Yes. Peafowl is open source under the MIT licence and free for teams of any size. There are no paid tiers and no seat limits.",
+  },
+  {
+    q: "Does it work offline?",
+    a: "Yes. Collections, environments and settings all live in local files. You only need a network for the APIs you call and for pushing to or pulling from your Git remote.",
+  },
+  {
+    q: "Does Peafowl support gRPC?",
+    a: "Not yet. Peafowl supports HTTP, GraphQL, WebSocket and server-sent events. If you need gRPC or MQTT today, Postman is the better fit for those requests.",
+  },
+  {
+    q: "Can I go back to Postman later?",
+    a: "Yes. Export any collection or folder as a Postman v2.1 collection, with its environments. You can also export to OpenAPI 3.1 or a Bruno collection, so you're never locked in.",
+  },
+];
+
+const faqSchema = {
+  "@type": "FAQPage",
+  mainEntity: faq.map(({ q, a }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+};
+---
+
+<Base
+  title="Open-source Postman alternative"
+  description="Looking for a Postman alternative? Peafowl is free, open source and local-first. Import your Postman collections and environments and keep them in Git. No account."
+  schema={[faqSchema]}
+>
+  <Nav />
+  <main id="main">
+    <section class="cmp-hero">
+      <div class="container">
+        <div>
+          <p class="eyebrow"><Ocellus /> Postman alternative</p>
+          <h1>The open-source Postman alternative that keeps your collections <em>in Git</em>.</h1>
+          <p class="lede">
+            Peafowl is a free desktop API client with no account and no cloud. Import your Postman collections and
+            environments in a minute, keep them as plain files next to your code, and review changes in pull requests.
+          </p>
+          <div class="cta">
+            <a class="btn btn-cta" href="#download"><Icon name="download" /> Download Peafowl</a>
+            <a class="btn btn-ghost" href={path("/vs/postman/")}>Compare with Postman</a>
+          </div>
+        </div>
+        <Mascot pose="focused" class="mascot" />
+      </div>
+    </section>
+
+    <section class="cmp-section" aria-labelledby="why">
+      <div class="container">
+        <div class="section-head reveal">
+          <h2 class="h2" id="why">Why people <em>switch</em>.</h2>
+        </div>
+        <ul class="cmp-cards">
+          {
+            reasons.map((r, i) => (
+              <li class="card reveal" style={`--d: ${i * 60}ms`}>
+                <h3>{r.title}</h3>
+                <p>{r.body}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <section class="cmp-section" aria-labelledby="move">
+      <div class="container">
+        <div class="section-head reveal">
+          <h2 class="h2" id="move">Move in <em>three steps</em>.</h2>
+          <p class="lede">
+            Nothing is dropped quietly: the import preview lists everything that couldn't be carried over. The
+            <a href={migrationGuide} {...linkAttrs(migrationGuide)}>migration guide</a> has the details.
+          </p>
+        </div>
+        <ol class="cmp-steps">
+          <li class="card reveal">
+            <h3>Export from Postman</h3>
+            <p>
+              Export each collection as Collection v2.1, and each environment you use. Export globals too if your requests
+              rely on them.
+            </p>
+          </li>
+          <li class="card reveal" style="--d: 60ms">
+            <h3>Import into Peafowl</h3>
+            <p>
+              Create or open a workspace folder, click <strong>Import</strong> above the collection tree and pick the
+              files. Check the preview, then import.
+            </p>
+          </li>
+          <li class="card reveal" style="--d: 120ms">
+            <h3>Commit and share</h3>
+            <p>
+              Read the import report, send a few requests, then commit. Your teammates clone the repo and they're set up,
+              with their own secrets kept locally.
+            </p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="cmp-section" aria-labelledby="carries">
+      <div class="container">
+        <div class="section-head reveal">
+          <h2 class="h2" id="carries">What <em>comes with you</em>.</h2>
+        </div>
+        <div class="cmp-table-wrap reveal">
+          <table class="cmp-table">
+            <thead>
+              <tr><th scope="col">From Postman</th><th scope="col">In Peafowl</th></tr>
+            </thead>
+            <tbody>
+              {
+                carries.map(([what, how]) => (
+                  <tr>
+                    <th scope="row">{what}</th>
+                    <td>{how}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="cmp-prose reveal">
+          <h3 class="h3-sm">Not carried over yet</h3>
+          <ul>{gaps.map((g) => <li>{g}</li>)}</ul>
+          <p class="cmp-note">
+            Full details: <a href={importDocs} {...linkAttrs(importDocs)}>import and export</a> and the
+            <a href={scriptingDocs} {...linkAttrs(scriptingDocs)}>Postman script compatibility</a> list.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="cmp-section" aria-labelledby="fit">
+      <div class="container">
+        <div class="section-head reveal">
+          <h2 class="h2" id="fit">When Postman is <em>still the better fit</em>.</h2>
+          <p class="lede">Peafowl is deliberately small and local. That rules some things out.</p>
+        </div>
+        <div class="cmp-prose reveal">
+          <ul>
+            <li>You need gRPC or MQTT requests today.</li>
+            <li>You rely on hosted mock servers, scheduled monitors or a public API catalogue. Those need a server, and Peafowl doesn't have one.</li>
+            <li>You run collections from a command line in CI. Peafowl's runner is in the app for now; it does export JUnit reports.</li>
+            <li>Your team wants live collaboration inside the app rather than through Git.</li>
+            <li>You depend on request history, a persistent cookie jar or client certificates.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="cmp-section" aria-labelledby="faq">
+      <div class="container">
+        <div class="section-head reveal">
+          <h2 class="h2" id="faq">Questions</h2>
+        </div>
+        <div class="cmp-faq">
+          {
+            faq.map(({ q, a }) => (
+              <details class="card">
+                <summary>{q}</summary>
+                <div>
+                  <p>{a}</p>
+                </div>
+              </details>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <Download />
+  </main>
+  <Footer />
+  <Palette />
+</Base>
+
+<style>
+  .h3-sm {
+    margin-top: 2rem;
+    font-size: 1.3rem;
+  }
+</style>

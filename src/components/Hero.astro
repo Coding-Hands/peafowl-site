@@ -4,6 +4,7 @@ import RequestDemo from "./RequestDemo.astro";
 import Icon from "./Icon.astro";
 import { site } from "../site.config";
 import { getRelease } from "../lib/release";
+import { path } from "../lib/paths";
 
 const release = await getRelease();
 ---
@@ -23,8 +24,8 @@ const release = await getRelease();
     </h1>
 
     <p class="sub load" style="--d: 360ms">
-      Peafowl is an open-source, local-first API client. Requests are plain JSON files you review in pull
-      requests. No account, no cloud sync, no subscription.
+      Peafowl is an open-source, local-first alternative to Postman. Requests are plain JSON files you review in
+      pull requests. No account, no cloud sync, no subscription.
     </p>
 
     <div class="cta load" style="--d: 480ms">
@@ -37,6 +38,10 @@ const release = await getRelease();
         <Icon name="arrow-down" />
       </a>
     </div>
+
+    <a class="from-postman load" style="--d: 540ms" href={path("/postman-alternative/")}>
+      Coming from Postman? Bring your collections <Icon name="arrow" size={14} />
+    </a>
 
     <ul class="facts load" style="--d: 600ms">
       <li>Free for teams of any size</li>
@@ -153,8 +158,25 @@ const release = await getRelease();
     background: color-mix(in oklab, var(--surface) 60%, transparent);
   }
 
+  .from-postman {
+    margin-top: 1.1rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--ink-2);
+    font-weight: 600;
+    font-size: 0.95rem;
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 0.25em;
+  }
+  .from-postman:hover {
+    color: var(--ink);
+    text-decoration-color: currentColor;
+  }
+
   .facts {
-    margin: 1.5rem 0 0;
+    margin: 1.1rem 0 0;
     padding: 0;
     list-style: none;
     display: flex;

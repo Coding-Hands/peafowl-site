@@ -8,10 +8,12 @@ interface Props {
   title?: string;
   description?: string;
   noindex?: boolean;
+  /** Extra JSON-LD objects for this page, such as an FAQPage. */
+  schema?: Record<string, unknown>[];
 }
 
-const { title, description = site.description, noindex = false } = Astro.props;
-const fullTitle = title ? `${title} · ${site.name}` : `${site.name}: ${site.tagline.replace(/\.$/, "")}`;
+const { title, description = site.description, noindex = false, schema = [] } = Astro.props;
+const fullTitle = title ? `${title} · ${site.name}` : `${site.name}: ${site.homeTitle}`;
 const canonical = new URL(Astro.url.pathname, import.meta.env.SITE).href;
 const ogImage = absolute("/og.png");
 
@@ -41,6 +43,17 @@ const jsonLd = {
   url: site.url,
   image: ogImage,
   codeRepository: repoUrl,
+  keywords: "Postman alternative, API client, REST client, open source, Git, local-first, offline",
+  featureList: [
+    "HTTP, GraphQL, WebSocket and server-sent events",
+    "Collections and environments stored as plain JSON files in Git",
+    "Built-in Git: diff, commit, branches, pull and push",
+    "Import Postman collections, environments and globals",
+    "OpenAPI and Swagger import, OpenAPI 3.1 export",
+    "Pre-request and post-response scripts and tests",
+    "Collection runner with CSV/JSON data and JUnit reports",
+    "Secrets kept in the OS credential store",
+  ],
 };
 ---
 
@@ -71,6 +84,7 @@ const jsonLd = {
     <meta name="twitter:card" content="summary_large_image" />
 
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    {schema.map((s) => <script type="application/ld+json" set:html={JSON.stringify({ "@context": "https://schema.org", ...s })} />)}
 
     <!-- Theme before first paint: saved choice, else the system setting. -->
     <script is:inline>

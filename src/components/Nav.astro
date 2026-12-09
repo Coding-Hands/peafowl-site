@@ -9,9 +9,9 @@ import { formatStars } from "../lib/stars";
 const { stars } = await getRelease();
 
 const links = [
-  { href: "#files", label: "How it works" },
-  { href: "#teams", label: "Teams" },
-  { href: "#features", label: "Features" },
+  { href: path("/#files"), label: "How it works" },
+  { href: path("/#teams"), label: "Teams" },
+  { href: path("/#features"), label: "Features" },
   { href: docsUrl, label: "Docs" },
 ];
 ---
@@ -54,7 +54,7 @@ const links = [
           <span data-gh-count>{stars === undefined ? "" : formatStars(stars)}</span>
         </span>
       </a>
-      <a class="btn btn-cta btn-sm" href="#download">Download</a>
+      <a class="btn btn-cta btn-sm" href={path("/#download")}>Download</a>
     </div>
   </div>
 </header>

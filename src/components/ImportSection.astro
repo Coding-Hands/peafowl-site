@@ -1,13 +1,14 @@
 ---
 import Ocellus from "./Ocellus.astro";
 import Icon from "./Icon.astro";
+import { path } from "../lib/paths";
 
 const sample = `curl -X POST https://api.example.com/v1/orders \\
   -H "Content-Type: application/json" \\
   -H "Authorization: Bearer $TOKEN" \\
   -d '{"productId": 104, "quantity": 2}'`;
 
-const imports = ["OpenAPI 3.0 / 3.1", "Swagger 2.0", "Postman v2.1", "Bruno", "cURL"];
+const imports = ["Postman v2.0 / v2.1", "Postman environments", "OpenAPI 3.0 / 3.1", "Swagger 2.0", "Bruno", "cURL"];
 const exportsList = ["OpenAPI 3.1", "Postman v2.1", "Bruno", "cURL", "JavaScript fetch", "Python requests"];
 ---
 
@@ -17,8 +18,10 @@ const exportsList = ["OpenAPI 3.1", "Postman v2.1", "Bruno", "cURL", "JavaScript
       <p class="eyebrow"><Ocellus /> Bring your stuff</p>
       <h2 class="h2">Moving in takes <em>one paste</em>.</h2>
       <p class="lede">
-        Import OpenAPI, Swagger, Postman and Bruno collections. Every import lists anything it couldn't carry over, so
-        nothing is lost without you knowing. Paste a cURL command into the URL bar and it becomes a request. Try one here:
+        Import Postman collections and environments, common <code>pm.*</code> scripts included, or OpenAPI, Swagger and
+        Bruno. Every import lists anything it couldn't carry over, so nothing is lost without you knowing.
+        <a href={path("/postman-alternative/")}>Moving from Postman?</a> Or paste a cURL command into the URL bar and it
+        becomes a request. Try one here:
       </p>
     </div>
 

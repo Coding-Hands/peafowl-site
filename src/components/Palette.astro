@@ -13,6 +13,8 @@ const items = [
   { group: "Go to", label: "Guided tour", hint: "Sample workspace", action: "goto:#tour" },
   { group: "Go to", label: "Download", hint: "Windows · macOS · Linux", action: "goto:#download" },
   { group: "Go to", label: "Open source", hint: "MIT", action: "goto:#open-source" },
+  { group: "Compare", label: "Coming from Postman", hint: "Postman alternative", action: "page:/postman-alternative/" },
+  { group: "Compare", label: "Peafowl vs Postman", hint: "Side by side", action: "page:/vs/postman/" },
   { group: "Theme", label: "Light theme", hint: "", action: "theme:light" },
   { group: "Theme", label: "Dark theme", hint: "", action: "theme:dark" },
   { group: "Theme", label: "Match system theme", hint: "", action: "theme:system" },
@@ -106,10 +108,13 @@ const items = [
     dlg.close();
     if (kind === "goto") {
       const target = document.querySelector<HTMLElement>(arg);
-      target?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      // Sections live on the home page; from any other page, go there.
+      if (!target) return void (location.href = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/${arg}`);
+      target.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
       if (arg === "#demo") setTimeout(() => document.querySelector<HTMLElement>("[data-send]")?.focus({ preventScroll: true }), 500);
     } else if (kind === "theme") applyTheme(arg as ThemePref);
     else if (kind === "open") window.open(arg, "_blank", "noopener");
+    else if (kind === "page") location.href = `${import.meta.env.BASE_URL.replace(/\/$/, "")}${arg}`;
     else if (kind === "copy") {
       try {
         await navigator.clipboard.writeText(arg);

@@ -4,12 +4,14 @@ export const site = {
   /** Where the site is served; set by astro.config (SITE_URL + BASE_PATH). */
   url: new URL(import.meta.env.BASE_URL, import.meta.env.SITE).href,
   tagline: "Your API collections, in Git.",
+  /** The home page's <title>, after "Peafowl: ". */
+  homeTitle: "Open-source Postman alternative, collections in Git",
   description:
-    "Peafowl is an open-source, local-first API client. Requests, collections and environments are plain JSON files you share through Git. No account, no cloud, no subscription.",
+    "Peafowl is an open-source, local-first Postman alternative. Collections and environments are plain JSON files you share through Git. No account, no cloud.",
   repo: "Coding-Hands/Peafowl",
   sampleWorkspace: "https://github.com/Coding-Hands/sample-workspace.git",
   /** Used when the build can't reach GitHub's release API (offline builds, rate limits). */
-  fallbackVersion: "0.2.0",
+  fallbackVersion: "0.3.2",
   /** Size of the Windows .exe installer, rounded (v0.2.0: 5.23 MB). */
   installerSizeMb: 5,
 } as const;
