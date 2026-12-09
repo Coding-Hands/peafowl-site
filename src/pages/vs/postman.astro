@@ -1,0 +1,189 @@
+---
+import Base from "../../layouts/Base.astro";
+import Nav from "../../components/Nav.astro";
+import Download from "../../components/Download.astro";
+import Footer from "../../components/Footer.astro";
+import Palette from "../../components/Palette.astro";
+import Mascot from "../../components/Mascot.astro";
+import Ocellus from "../../components/Ocellus.astro";
+import Icon from "../../components/Icon.astro";
+import { path } from "../../lib/paths";
+import { linkAttrs } from "../../lib/links";
+import { fileUrl, site } from "../../site.config";
+import "../../styles/compare.css";
+
+/** Update this whenever the tables below are checked again. */
+const reviewed = "December 2026";
+const comparisonDoc = fileUrl("docs/comparison.md");
+const migrationGuide = fileUrl("docs/migrating-from-postman.md");
+const formatDoc = fileUrl("docs/workspace-format.md");
+
+// Design differences only: no prices or plan limits, which change often.
+const glance: [string, string, string][] = [
+  ["Where collections live", "Plain JSON files in a folder, usually a Git repo", "Postman workspaces, synced through Postman's cloud"],
+  ["Account", "None", "Needed to save and sync collections"],
+  ["Source code", "Open source, MIT", "Proprietary app (the Newman runner is open source)"],
+  ["Sharing with a team", "Git: branches, pull requests, review", "Shared workspaces in Postman"],
+  ["Protocols", "HTTP, GraphQL, WebSocket, server-sent events", "HTTP, GraphQL, WebSocket, gRPC, MQTT and more"],
+  ["Command-line runner", "Not yet (the in-app runner exports JUnit)", "Postman CLI and Newman"],
+  ["Mock servers and monitors", "No: they need a server", "Yes, hosted by Postman"],
+  ["Installer", `About ${site.installerSizeMb} MB on Windows (Tauri, system webview)`, "Electron app"],
+];
+
+const coverage: [string, string][] = [
+  ["Git built into the app", "Diff, stage, commit, branches, pull, push, stash, conflict resolution"],
+  ["Secrets", "OS credential store, never in the repo; a scan runs before each commit"],
+  ["Telemetry", "None; the update check can be turned off"],
+  ["HTTP, any method, all common body types", "Yes"],
+  ["GraphQL", "Yes"],
+  ["WebSocket and server-sent events", "Yes"],
+  ["gRPC, MQTT", "Not yet"],
+  ["OAuth 2.0 (authorization code with PKCE, client credentials)", "Yes, with automatic refresh"],
+  ["Basic, Bearer and API key auth", "Yes"],
+  ["Pre-request and post-response scripts, tests", "Yes: sandboxed, chai-style expect, a pm.* shim for common Postman scripts"],
+  ["Collection runner with CSV/JSON data files", "Yes, with JSON or JUnit XML reports"],
+  ["Environments with per-person overrides and secret variables", "Yes"],
+  ["OpenAPI import, export (3.1) and sync with a new spec version", "Yes"],
+  ["Code generation", "cURL, JavaScript fetch, Python requests"],
+  ["Request history", "Not yet (the Git history of the files covers changes)"],
+  ["Persistent cookie jar, client certificates, proxy settings", "Not yet"],
+  ["Collection- and folder-level scripts", "Not yet (imported ones are kept, not run)"],
+];
+---
+
+<Base
+  title="Peafowl vs Postman: an honest side-by-side"
+  description="Peafowl vs Postman: where collections live, accounts, Git, scripts, protocols and import, compared side by side, including where Postman is ahead."
+>
+  <Nav />
+  <main id="main">
+    <section class="cmp-hero">
+      <div class="container">
+        <div>
+          <p class="eyebrow"><Ocellus /> Comparison</p>
+          <h1>Peafowl <em>vs</em> Postman</h1>
+          <p class="lede">
+            Peafowl is for people who want their API requests in Git next to their code, with no account in between.
+            Here's where that choice helps, and where Postman is ahead.
+          </p>
+          <div class="cta">
+            <a class="btn btn-cta" href="#download"><Icon name="download" /> Download Peafowl</a>
+            <a class="btn btn-ghost" href={path("/postman-alternative/")}>How to move from Postman</a>
+          </div>
+          <p class="cmp-reviewed">
+            Last reviewed {reviewed}. Postman changes often, so this page compares design choices, not prices or plans.
+          </p>
+        </div>
+        <Mascot pose="cool" class="mascot" />
+      </div>
+    </section>
+
+    <section class="cmp-section" aria-labelledby="glance">
+      <div class="container">
+        <div class="section-head reveal">
+          <h2 class="h2" id="glance">At a <em>glance</em>.</h2>
+        </div>
+        <div class="cmp-table-wrap reveal">
+          <table class="cmp-table">
+            <thead>
+              <tr><th scope="col"></th><th scope="col">Peafowl</th><th scope="col">Postman</th></tr>
+            </thead>
+            <tbody>
+              {
+                glance.map(([row, ours, theirs]) => (
+                  <tr>
+                    <th scope="row">{row}</th>
+                    <td>{ours}</td>
+                    <td>{theirs}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="cmp-note">
+          The Postman column describes the app in general and may not match your plan or version. Spotted something out
+          of date? <a href={comparisonDoc} {...linkAttrs(comparisonDoc)}>Corrections are welcome</a> as pull requests.
+        </p>
+      </div>
+    </section>
+
+    <section class="cmp-section" aria-labelledby="coverage">
+      <div class="container">
+        <div class="section-head reveal">
+          <h2 class="h2" id="coverage">What Peafowl <em>does today</em>.</h2>
+          <p class="lede">Including what it doesn't do yet.</p>
+        </div>
+        <div class="cmp-table-wrap reveal">
+          <table class="cmp-table">
+            <thead>
+              <tr><th scope="col">Capability</th><th scope="col">Peafowl</th></tr>
+            </thead>
+            <tbody>
+              {
+                coverage.map(([what, status]) => (
+                  <tr>
+                    <th scope="row">{what}</th>
+                    <td>{status}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="cmp-section" aria-labelledby="choose">
+      <div class="container">
+        <div class="section-head reveal">
+          <h2 class="h2" id="choose">Which one <em>fits you</em>?</h2>
+        </div>
+        <div class="cmp-fit reveal">
+          <div class="card">
+            <h3>Pick Peafowl if</h3>
+            <ul>
+              <li>Your team reviews code in pull requests and wants API requests reviewed the same way.</li>
+              <li>You can't, or would rather not, put collections and secrets in a vendor's cloud.</li>
+              <li>You want one small app with no sign-in, telemetry or subscription.</li>
+              <li>You work from OpenAPI specs and want the collection and the spec to stay in step.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Stay with Postman if</h3>
+            <ul>
+              <li>You need gRPC or MQTT today.</li>
+              <li>You rely on hosted mock servers, scheduled monitors or a public API catalogue.</li>
+              <li>You run collections from a command line in CI.</li>
+              <li>Your team wants live collaboration in the app rather than through Git.</li>
+              <li>You depend on request history, a cookie jar, client certificates, or digest, NTLM or AWS auth.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cmp-section" aria-labelledby="moving">
+      <div class="container cmp-prose">
+        <div class="section-head reveal">
+          <h2 class="h2" id="moving">Moving in, and <em>moving out</em>.</h2>
+        </div>
+        <div class="reveal">
+          <p class="lede">
+            Import Postman Collection v2.0 or v2.1 files with their environments and globals. Scripts, auth, variables
+            and saved examples carry over, and the preview lists anything that doesn't. Read the
+            <a href={migrationGuide} {...linkAttrs(migrationGuide)}>migration guide</a>.
+          </p>
+          <p class="lede">
+            Leaving is just as easy. Your workspace is <a href={formatDoc} {...linkAttrs(formatDoc)}>plain, documented
+            JSON</a>, and any collection exports back to Postman v2.1, OpenAPI 3.1 or Bruno.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <Download />
+  </main>
+  <Footer />
+  <Palette />
+</Base>

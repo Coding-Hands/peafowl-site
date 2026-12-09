@@ -15,6 +15,13 @@ const cols = [
     ],
   },
     {
+      title: "Compare",
+      links: [
+        { href: path("/postman-alternative/"), label: "Postman alternative" },
+        { href: path("/vs/postman/"), label: "Peafowl vs Postman" },
+      ],
+    },
+    {
       title: "Docs",
       links: [
         { href: docsUrl, label: "Documentation" },
@@ -42,7 +49,7 @@ const cols = [
         <img src={path("/favicon.svg")} alt="" width="36" height="36" />
         Peafowl
       </a>
-      <p>{site.tagline}<br />An open-source, local-first API client.</p>
+      <p>{site.tagline}<br />An open-source, local-first Postman alternative.</p>
     </div>
     {
       cols.map((c) => (
@@ -83,7 +90,7 @@ const cols = [
   }
   .inner {
     display: grid;
-    grid-template-columns: 2fr repeat(3, 1fr);
+    grid-template-columns: 2fr repeat(4, 1fr);
     gap: 2rem;
   }
   .logo {
